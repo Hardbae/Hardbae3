@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HARDBAE — Digital Portfolio</title>
+  
+  <!-- Font Modern (Plus Jakarta Sans & Playfair Display untuk aksen) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* =====================================================================
+       1. AREA KUSTOMISASI WARNA & EFEK KACA (EDIT SESUAI SELERA ANDA)
+       ===================================================================== */
+    :root {
+      /* Warna Latar Belakang Mesh Gradient (Biru Elegan) */
+      --bg-base: #071938;
+      --blob-1: #0b3d91;
+      --blob-2: #2563eb;
+      --blob-3: #93c5fd;
+      --blob-4: #e2e8f0;
+
+      /* Efek Kaca Utama (Glassmorphism) */
+      --glass-bg: rgba(255, 255, 255, 0.13);
+      --glass-border: rgba(255, 255, 255, 0.32);
+      --glass-card-bg: rgba(255, 255, 255, 0.10);
+      --glass-card-hover: rgba(255, 255, 255, 0.20);
+      --glass-blur: 22px;
+
+      /* Warna Teks */
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255, 255, 255, 0.80);
+      --text-muted: rgba(255, 255, 255, 0.60);
+    }
+
+    /* =====================================================================
+       2. PENGATURAN DASAR & LATAR BELAKANG
+       ===================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Latar Belakang Mesh Gradient Murni CSS (Ringan untuk HP) */
+    .mesh-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: 
+        radial-gradient(circle at 12% 18%, var(--blob-1) 0%, transparent 50%),
+        radial-gradient(circle at 82% 15%, #030b1c 0%, transparent 55%),
+        radial-gradient(circle at 48% 58%, var(--blob-2) 0%, transparent 58%),
+        radial-gradient(circle at 85% 88%, var(--blob-4) 0%, transparent 55%),
+        radial-gradient(circle at 25% 90%, var(--blob-3) 0%, transparent 50%);
+      filter: blur(18px);
+      transform: scale(1.06);
+    }
+
+    /* =====================================================================
+       3. PANEL KACA UTAMA (SINGLE CARD CONTAINER)
+       ===================================================================== */
+    .glass-shell {
+      width: 100%;
+      max-width: 1040px;
+      min-height: 600px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      border: 1.2px solid var(--glass-border);
+      border-radius: 30px;
+      padding: 36px 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 
+        0 25px 50px -12px rgba(2, 10, 28, 0.45),
+        inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      transition: all 0.3s ease;
+    }
+
+    /* =====================================================================
+       4. HEADER & PIL NAVIGASI
+       ===================================================================== */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-logo {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      color: var(--text-primary);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-logo span {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-style: normal;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 1.5px;
+    }
+
+    /* Kapsul Navigasi (Pill Navbar) */
+    .nav-pill {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 5px;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .nav-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .nav-btn.active {
+      background: rgba(255, 255, 255, 0.26);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    /* =====================================================================
+       5. KONTEN DINAMIS (TAB VIEWS)
+       ===================================================================== */
+    .content-area {
+      my: auto;
+      padding: 36px 0;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeSlide 0.35s ease forwards;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* TAMPILAN 1: BERANDA (EDITORIAL HERO) */
+    .hero-block {
+      max-width: 720px;
+    }
+
+    .hero-row-1 {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .hero-title {
+      font-size: clamp(2.6rem, 6vw, 4.6rem);
+      font-weight: 700;
+      line-height: 1.04;
+      letter-spacing: -1.5px;
+    }
+
+    .hero-badge {
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      line-height: 1.35;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .hero-indent {
+      margin-left: clamp(24px, 8vw, 115px);
+      margin-top: 4px;
+    }
+
+    .hero-desc {
+      margin-top: 24px;
+      margin-left: clamp(0px, 8vw, 115px);
+      max-width: 490px;
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+
+    /* TAMPILAN 2 & 3: GRID KARTU KACA (PROYEK & KREATIF) */
+    .section-header {
+      margin-bottom: 20px;
+    }
+
+    .section-header h2 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .section-header p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .mini-card {
+      background: var(--glass-card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 20px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+
+    .mini-card:hover {
+      transform: translateY(-3px);
+      background: var(--glass-card-hover);
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      margin-bottom: 12px;
+      width: fit-content;
+    }
+
+    .mini-card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .mini-card p {
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .card-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #ffffff;
+      text-decoration: none;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .card-link:hover {
+      text-decoration: underline;
+    }
+
+    /* TAMPILAN 4: KONTAK */
+    .contact-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .contact-item {
+      background: var(--glass-card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 18px;
+      padding: 18px 20px;
+      text-decoration: none;
+      color: #ffffff;
+      transition: background 0.2s ease;
+    }
+
+    .contact-item:hover {
+      background: var(--glass-card-hover);
+    }
+
+    .contact-item small {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .contact-item strong {
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+
+    /* =====================================================================
+       6. FOOTER PANEL KACA
+       ===================================================================== */
+    .bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+    }
+
+    .cta-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .circle-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.4px solid rgba(255, 255, 255, 0.75);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .circle-btn:hover {
+      background: #ffffff;
+      color: #0b3d91;
+      transform: scale(1.05);
+    }
+
+    .quick-info {
+      font-size: 0.76rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .quick-info a {
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .copyright {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* =====================================================================
+       7. RESPONSIF KHUSUS LAYAR HP (MOBILE)
+       ===================================================================== */
+    @media (max-width: 680px) {
+      body {
+        padding: 12px;
+        align-items: flex-start;
+      }
+
+      .glass-shell {
+        padding: 24px 20px;
+        border-radius: 24px;
+        min-height: calc(100vh - 24px);
+      }
+
+      .top-bar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .nav-pill {
+        width: 100%;
+        justify-content: space-between;
+        overflow-x: auto;
+      }
+
+      .nav-btn {
+        padding: 8px 11px;
+        font-size: 0.7rem;
+        flex: 1;
+        text-align: center;
+      }
+
+      .hero-indent,
+      .hero-desc {
+        margin-left: 0;
+      }
+
+      .bottom-bar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Latar Belakang Gradasi -->
+  <div class="mesh-bg"></div>
+
+  <!-- Panel Kaca Utama -->
+  <main class="glass-shell">
+
+    <!-- BAGIAN ATAS: LOGO & NAVIGASI PIL -->
+    <header class="top-bar">
+      <!-- [EDIT LOGO / NAMA BRAND DI SINI] -->
+      <a href="#" class="brand-logo" onclick="switchTab('home'); return false;">
+        Rizki <span>HARDBAE</span>
+      </a>
+
+      <nav class="nav-pill" aria-label="Menu Utama">
+        <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">Home</button>
+        <button class="nav-btn" data-tab="projects" onclick="switchTab('projects')">Proyek</button>
+        <button class="nav-btn" data-tab="creative" onclick="switchTab('creative')">Kreatif</button>
+        <button class="nav-btn" data-tab="contact" onclick="switchTab('contact')">Kontak</button>
+      </nav>
+    </header>
+
+    <!-- BAGIAN TENGAH: KONTEN BERGANTI SESUAI TAB -->
+    <section class="content-area">
+
+      <!-- TAB 1: HOME (EDIT JUDUL & DESKRIPSI UTAMA DI SINI) -->
+      <div id="tab-home" class="tab-panel active">
+        <div class="hero-block">
+          <div class="hero-row-1">
+            <h1 class="hero-title">Digital</h1>
+            <div class="hero-badge">
+              WEB UTILITY &amp;<br>VISUAL CREATOR
+            </div>
+          </div>
+          <h1 class="hero-title hero-indent">Workspace</h1>
+          
+          <p class="hero-desc">
+            Halo, saya <strong>Rizki Hardiansyah</strong>. Ruang digital ini merangkum eksplorasi pengembangan aplikasi web ringan, utilitas berbasis AI, serta karya desain visual dan antarmuka.
+          </p>
+        </div>
+      </div>
+
+      <!-- TAB 2: PROYEK WEB (EDIT DAFTAR & LINK PROYEK ANDA DI SINI) -->
+      <div id="tab-projects" class="tab-panel">
+        <div class="section-header">
+          <h2>Proyek &amp; Aplikasi Web</h2>
+          <p>Kumpulan web utility ringan yang dirancang untuk akses cepat dari smartphone maupun desktop.</p>
+        </div>
+
+        <div class="cards-grid">
+          <!-- Kartu Proyek 1 -->
+          <article class="mini-card">
+            <div>
+              <span class="card-tag">Web App • Supabase &amp; AI</span>
+              <h3>FT - HARDBAE</h3>
+              <p>Platform pencarian bank soal dan asisten belajar berbasis AI dengan database ribuan modul terstruktur.</p>
+            </div>
+            <a href="https://fthardbae.netlify.app" target="_blank" rel="noopener" class="card-link">
+              Buka Aplikasi ↗
+            </a>
+          </article>
+
+          <!-- Kartu Proyek 2 -->
+          <article class="mini-card">
+            <div>
+              <span class="card-tag">Storefront • E-Commerce</span>
+              <h3>HARDBAE STORE</h3>
+              <p>Konsep platform top-up game dan produk digital ringan dengan sistem manajemen katalog dan transaksi cepat.</p>
+            </div>
+            <!-- Ganti # dengan link Anda jika sudah online -->
+            <a href="#" class="card-link">
+              Segera Hadir •
+            </a>
+          </article>
+
+          <!-- Kartu Proyek 3 (Contoh Slot Kosong untuk Proyek Berikutnya) -->
+          <article class="mini-card">
+            <div>
+              <span class="card-tag">Micro-Utility</span>
+              <h3>Proyek Berikutnya</h3>
+              <p>Slot ini siap Anda isi dengan proyek web baru atau kalkulator utilitas yang sedang Anda kembangkan.</p>
+            </div>
+            <a href="#" class="card-link">
+              Edit di index.html →
+            </a>
+          </article>
+        </div>
+      </div>
+
+      <!-- TAB 3: KREATIF & DESAIN (EDIT KARYA DESAIN / TEMA ANDA DI SINI) -->
+      <div id="tab-creative" class="tab-panel">
+        <div class="section-header">
+          <h2>Eksplorasi Visual &amp; UI</h2>
+          <p>Kustomisasi antarmuka mobile, poster esports, dan konsep visual digital.</p>
+        </div>
+
+        <div class="cards-grid">
+          <article class="mini-card">
+            <div>
+              <span class="card-tag">UI Customization</span>
+              <h3>Liquid Glass Theme</h3>
+              <p>Eksperimen tema antarmuka transparan bergaya kaca buram untuk perangkat mobile.</p>
+            </div>
+            <span class="card-link" style="border:none; opacity:0.8;">Personal UI Project</span>
+          </article>
+
+          <article class="mini-card">
+            <div>
+              <span class="card-tag">Graphic &amp; Poster</span>
+              <h3>Esports &amp; Automotive Visual</h3>
+              <p>Desain poster roster turnamen MLBB, tipografi kustom, dan visual bertema otomotif.</p>
+            </div>
+            <a href="https://instagram.com/rizkihard_" target="_blank" rel="noopener" class="card-link">
+              Lihat di Instagram ↗
+            </a>
+          </article>
+        </div>
+      </div>
+
+      <!-- TAB 4: KONTAK (EDIT TAUTAN SOSIAL MEDIA / EMAIL ANDA DI SINI) -->
+      <div id="tab-contact" class="tab-panel">
+        <div class="section-header">
+          <h2>Terhubung</h2>
+          <p>Silakan hubungi atau ikuti perkembangan proyek terbaru melalui kanal berikut.</p>
+        </div>
+
+        <div class="contact-box">
+          <a href="https://instagram.com/rizkihard_" target="_blank" rel="noopener" class="contact-item">
+            <small>Instagram</small>
+            <strong>@rizkihard_ ↗</strong>
+          </a>
+
+          <a href="https://github.com" target="_blank" rel="noopener" class="contact-item">
+            <small>GitHub</small>
+            <strong>HARDBAE Repository ↗</strong>
+          </a>
+
+          <!-- Ganti alamat email di bawah ini sesuai keinginan Anda -->
+          <a href="mailto:halo@hardbae.id" class="contact-item">
+            <small>Email</small>
+            <strong>halo@hardbae.id</strong>
+          </a>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- BAGIAN BAWAH: TOMBOL NAVIGASI CEPAT & INFO -->
+    <footer class="bottom-bar">
+      <div class="cta-group">
+        <!-- Tombol bulat untuk langsung lompat ke tab berikutnya -->
+        <button class="circle-btn" onclick="nextTab()" title="Halaman Berikutnya" aria-label="Halaman Berikutnya">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+
+        <div class="quick-info">
+          <div><a href="https://instagram.com/rizkihard_" target="_blank" rel="noopener">@rizkihard_</a></div>
+          <div>Serang, Indonesia</div>
+        </div>
+      </div>
+
+      <div class="copyright">
+        &copy; 2026 HARDBAE. All rights reserved.
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    const tabs = ['home', 'projects', 'creative', 'contact'];
+    let currentIndex = 0;
+
+    function switchTab(tabName) {
+      currentIndex = tabs.indexOf(tabName);
+
+      // Update tombol navigasi aktif
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+
+      // Update panel konten aktif
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === 'tab-' + tabName);
+      });
+    }
+
+    // Fungsi tombol panah bulat di pojok kiri bawah untuk berpindah tab berurutan
+    function nextTab() {
+      const nextIndex = (currentIndex + 1) % tabs.length;
+      switchTab(tabs[nextIndex]);
+    }
+  </script>
+</body>
+</html>
