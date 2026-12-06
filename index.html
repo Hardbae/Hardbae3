@@ -1,0 +1,2843 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FT - HARDBAE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-page: #f5f5f2;
+      --bg-header: rgba(255, 255, 255, 0.92);
+      --bg-card: #ffffff;
+      --bg-card-hover: #fcfcfa;
+      --border-card: rgba(24, 28, 20, 0.11);
+      --border-strong: rgba(24, 28, 20, 0.22);
+      --text-primary: #181c14;
+      --text-secondary: #3c4235;
+      --text-muted: #596052;
+      --answer-bg: #eef5ec;
+      --answer-border: rgba(45, 106, 79, 0.35);
+      --answer-text: #1b4332;
+      --tag-bg: #ecece6;
+      --tag-hover: #e2e2da;
+      --tag-border: rgba(24, 28, 20, 0.13);
+      --input-bg: #f8f8f5;
+      --modal-bg: #ffffff;
+      --pill-bg: #1c2117;
+      --pill-border: rgba(255, 255, 255, 0.16);
+      --accent-primary: #eceae1;
+      --accent-ink: #161b12;
+      --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+      --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring-snappy: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    html.dark {
+      --bg-page: #11150e;
+      --bg-header: rgba(22, 27, 18, 0.92);
+      --bg-card: #1b2116;
+      --bg-card-hover: #21281b;
+      --border-card: rgba(236, 234, 225, 0.11);
+      --border-strong: rgba(236, 234, 225, 0.24);
+      --text-primary: #f3f4f0;
+      --text-secondary: #c7ccc0;
+      --text-muted: #9aa192;
+      --answer-bg: rgba(52, 211, 153, 0.10);
+      --answer-border: rgba(52, 211, 153, 0.34);
+      --answer-text: #d1fae5;
+      --tag-bg: rgba(236, 234, 225, 0.07);
+      --tag-hover: rgba(236, 234, 225, 0.13);
+      --tag-border: rgba(236, 234, 225, 0.13);
+      --input-bg: #13170f;
+      --modal-bg: #191e14;
+      --pill-bg: #1b2116;
+      --pill-border: rgba(236, 234, 225, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 2px solid #eab308;
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: -100px;
+      left: 16px;
+      z-index: 100;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: #eceae1;
+      color: #161b12;
+      font-weight: 700;
+      font-size: 13px;
+      transition: top 0.2s var(--ease-out-quart);
+    }
+    .skip-link:focus {
+      top: 12px;
+    }
+
+    /* ========================================== */
+    /* FOREST ORGANIC THEME (LOGIN & MAIN APP)    */
+    /* ========================================== */
+    .auth-forest-bg {
+      background-color: #11160f;
+      background-image:
+        radial-gradient(circle at 50% 14%, rgba(217, 155, 82, 0.22) 0%, rgba(45, 54, 34, 0.38) 40%, rgba(13, 18, 12, 0.96) 85%),
+        linear-gradient(180deg, #1d2417 0%, #11150e 100%);
+    }
+
+    .auth-glass-card {
+      background: #1b2116;
+      border: 1px solid rgba(236, 234, 225, 0.12);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.58);
+      animation: cardEntrance 0.38s var(--ease-out-quint) both;
+    }
+
+    @keyframes cardEntrance {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .auth-field {
+      background: #13170f;
+      border: 1px solid rgba(236, 234, 225, 0.15);
+      color: #f3f4f0;
+      transition: border-color 0.18s var(--ease-out-quart), background-color 0.18s var(--ease-out-quart);
+    }
+
+    .auth-field:focus-within {
+      border-color: rgba(236, 234, 225, 0.55);
+      background: #161b12;
+    }
+
+    .app-header {
+      background: var(--bg-header);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-card);
+    }
+
+    .clean-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      transition: border-color 0.18s var(--ease-out-quart), background-color 0.18s var(--ease-out-quart);
+    }
+
+    .modal-surface {
+      background: var(--modal-bg);
+      border: 1px solid var(--border-card);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      animation: modalSheetIn 0.24s var(--ease-out-quint) both;
+    }
+
+    @keyframes modalSheetIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .answer-box {
+      background: var(--answer-bg);
+      border: 1px solid var(--answer-border);
+    }
+
+    .answer-text { color: var(--answer-text); }
+
+    .tag-pill {
+      background: var(--tag-bg);
+      border: 1px solid var(--tag-border);
+      color: var(--text-secondary);
+      transition: background-color 0.16s var(--ease-out-quart), border-color 0.16s var(--ease-out-quart), transform 0.12s var(--ease-out-quart);
+    }
+
+    .tag-pill:hover:not(:disabled) {
+      background: var(--tag-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: var(--accent-ink);
+      transition: background-color 0.16s var(--ease-out-quart), transform 0.12s var(--ease-out-quart), opacity 0.16s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #ffffff;
+    }
+
+    .btn-primary:active:not(:disabled),
+    .tag-pill:active:not(:disabled) {
+      transform: scale(0.975);
+    }
+
+    .btn-primary:disabled,
+    .tag-pill:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .themed-input {
+      background: var(--input-bg);
+      border: 1px solid var(--border-card);
+      color: var(--text-primary);
+      transition: border-color 0.18s var(--ease-out-quart);
+    }
+
+    .themed-input:focus,
+    .themed-input:focus-within {
+      border-color: var(--border-strong);
+    }
+
+    .text-sec { color: var(--text-secondary); }
+    .text-mut { color: var(--text-muted); }
+
+    mark.hl {
+      background: rgba(234, 179, 8, 0.28);
+      color: inherit;
+      padding: 0 3px;
+      border-radius: 4px;
+      font-weight: 700;
+      border-bottom: 1.5px solid #eab308;
+    }
+
+    /* ========================================================= */
+    /* HOMEBAR PILL NAVIGATION (5 MENU + TOMBOL CARI BESAR)      */
+    /* ========================================================= */
+    .homebar-shell {
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      border-radius: 9999px;
+      padding: 4px 6px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48);
+      bottom: calc(2.25rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    .homebar-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      height: 54px;
+    }
+
+    .homebar-btn {
+      position: relative;
+      z-index: 2;
+      height: 48px;
+      min-width: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: #9aa192;
+      transition: color 0.18s var(--ease-out-quart), background-color 0.18s var(--ease-out-quart), transform 0.12s var(--ease-out-quart);
+      cursor: pointer;
+      padding: 0 2px;
+      border-radius: 9999px;
+    }
+
+    .homebar-btn:hover:not(.active):not(.homebar-center-btn) {
+      color: #eceae1;
+    }
+
+    .homebar-btn:active {
+      transform: scale(0.94);
+    }
+
+    .homebar-btn span {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      line-height: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .homebar-btn.active:not(.homebar-center-btn) {
+      background: rgba(236, 234, 225, 0.14);
+      color: #eceae1;
+    }
+
+    /* Tombol Besar Tengah (Cari) */
+    .homebar-center-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 54px;
+      position: relative;
+      z-index: 4;
+    }
+
+    .homebar-center-btn {
+      width: 64px;
+      height: 64px;
+      margin-top: -16px;
+      border-radius: 9999px;
+      background: #273020;
+      border: 3px solid var(--bg-page);
+      color: #c7ccc0;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      gap: 2px;
+      transition: all 0.22s var(--ease-spring-snappy);
+    }
+
+    .homebar-center-btn span {
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .homebar-center-btn.active {
+      background: #eceae1;
+      color: #161b12;
+      transform: translateY(-2px) scale(1.04);
+      box-shadow: 0 12px 28px rgba(236, 234, 225, 0.25);
+    }
+
+    /* Tab Panel View Transition */
+    .tab-panel {
+      animation: tabFadeIn 0.2s var(--ease-out-quart) both;
+    }
+
+    @keyframes tabFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Toast Transition */
+    .toast-pill {
+      bottom: calc(6.75rem + env(safe-area-inset-bottom, 0px));
+      transition: opacity 0.2s var(--ease-out-quart), transform 0.2s var(--ease-out-quart);
+      transform: translate(-50%, 6px);
+    }
+    .toast-pill.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Reduced Motion Accessibility */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-thumb { background: rgba(138, 145, 130, 0.35); border-radius: 10px; }
+  </style>
+</head>
+<body class="min-h-screen relative">
+  <a href="#mainContent" class="skip-link">Langsung ke konten utama</a>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 0: HALAMAN LOGIN & SIGN UP                           -->
+  <!-- ========================================================= -->
+  <div id="authScreen" class="auth-forest-bg min-h-screen relative z-20 flex flex-col justify-center items-center px-5 py-10">
+    <div class="auth-glass-card w-full max-w-[390px] rounded-[28px] px-7 py-8 space-y-6">
+      
+      <div class="text-center space-y-1.5 pt-1">
+        <span class="inline-block text-[11px] font-semibold tracking-wider px-3 py-1 rounded-full bg-white/5 text-[#c7ccc0] border border-white/10">
+          HARDBAE Portal
+        </span>
+        <h1 class="text-xl font-extrabold tracking-tight text-[#f3f4f0]">FT - HARDBAE</h1>
+      </div>
+
+      <div role="tablist" aria-label="Pilih mode autentikasi" class="grid grid-cols-2 border-b border-white/10">
+        <button id="tabBtnLogin" role="tab" aria-selected="true" type="button" onclick="setAuthMode('login')" class="min-h-[44px] pb-3 text-center text-[15px] font-semibold text-[#f3f4f0] border-b-2 border-[#eceae1] transition">
+          Sign In
+        </button>
+        <button id="tabBtnRegister" role="tab" aria-selected="false" type="button" onclick="setAuthMode('register')" class="min-h-[44px] pb-3 text-center text-[15px] font-medium text-[#9aa192] border-b-2 border-transparent hover:text-[#cbd0c5] transition">
+          Sign Up
+        </button>
+      </div>
+
+      <!-- FORM SIGN IN -->
+      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+        <div class="space-y-1.5">
+          <label for="loginEmail" class="block text-xs font-medium text-[#c7ccc0]">Email</label>
+          <div class="auth-field rounded-xl px-3.5 min-h-[46px] flex items-center gap-3">
+            <svg class="w-4 h-4 text-[#9aa192] shrink-0" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <rect x="3" y="5" width="18" height="14" rx="2"/>
+              <path d="M3 7l9 6 9-6"/>
+            </svg>
+            <input id="loginEmail" type="email" autocomplete="email" required placeholder="you@example.com" class="w-full bg-transparent text-sm text-[#f3f4f0] placeholder-[#656b5e] focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="loginPassword" class="block text-xs font-medium text-[#c7ccc0]">Password</label>
+          <div class="auth-field rounded-xl px-3.5 min-h-[46px] flex items-center gap-2">
+            <svg class="w-4 h-4 text-[#9aa192] shrink-0" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <rect x="5" y="11" width="14" height="10" rx="2"/>
+              <path d="M8 11V7a4 4 0 018 0v4"/>
+            </svg>
+            <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="••••••••" class="w-full bg-transparent text-sm text-[#f3f4f0] placeholder-[#656b5e] focus:outline-none" />
+            <button type="button" onclick="togglePasswordVisibility('loginPassword')" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-[#9aa192] hover:text-[#eceae1] transition" aria-label="Tampilkan atau sembunyikan password">
+              <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex justify-end">
+          <button type="button" onclick="handleForgotPassword()" class="min-h-[36px] px-1 text-xs text-[#9aa192] underline underline-offset-4 hover:text-white transition">
+            Forgot password?
+          </button>
+        </div>
+
+        <button id="btnLoginSubmit" type="submit" class="btn-primary w-full min-h-[46px] rounded-xl font-bold text-sm">
+          Sign In
+        </button>
+      </form>
+
+      <!-- FORM SIGN UP -->
+      <form id="registerForm" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
+        <div class="space-y-1">
+          <label for="regName" class="block text-xs font-medium text-[#c7ccc0]">Nama Lengkap</label>
+          <div class="auth-field rounded-xl px-3.5 min-h-[44px] flex items-center gap-3">
+            <input id="regName" type="text" autocomplete="name" required placeholder="Rizki Hardiansyah" class="w-full bg-transparent text-sm text-[#f3f4f0] placeholder-[#656b5e] focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <label for="regCity" class="block text-xs font-medium text-[#c7ccc0]">Kota Asal / Cabang</label>
+          <div class="auth-field rounded-xl px-3.5 min-h-[44px] flex items-center gap-3">
+            <input id="regCity" type="text" autocomplete="address-level2" required placeholder="Serang / Jakarta" class="w-full bg-transparent text-sm text-[#f3f4f0] placeholder-[#656b5e] focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <label for="regEmail" class="block text-xs font-medium text-[#c7ccc0]">Email</label>
+          <div class="auth-field rounded-xl px-3.5 min-h-[44px] flex items-center gap-3">
+            <input id="regEmail" type="email" autocomplete="email" required placeholder="you@example.com" class="w-full bg-transparent text-sm text-[#f3f4f0] placeholder-[#656b5e] focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <label for="regPassword" class="block text-xs font-medium text-[#c7ccc0]">Password (Min. 6 karakter)</label>
+          <div class="auth-field rounded-xl px-3.5 min-h-[44px] flex items-center gap-2">
+            <input id="regPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="••••••••" class="w-full bg-transparent text-sm text-[#f3f4f0] placeholder-[#656b5e] focus:outline-none" />
+            <button type="button" onclick="togglePasswordVisibility('regPassword')" class="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-[#9aa192] hover:text-[#eceae1] transition" aria-label="Tampilkan atau sembunyikan password">
+              <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button id="btnRegSubmit" type="submit" class="btn-primary w-full min-h-[46px] rounded-xl font-bold text-sm">
+          Sign Up
+        </button>
+      </form>
+
+      <div class="relative flex items-center py-0.5">
+        <div class="flex-grow border-t border-white/10"></div>
+        <span class="flex-shrink mx-3.5 text-xs text-[#9aa192]">or continue with</span>
+        <div class="flex-grow border-t border-white/10"></div>
+      </div>
+
+      <div>
+        <button type="button" id="btnGoogleOAuth" onclick="handleOAuthLogin('google')" class="w-full min-h-[46px] px-4 rounded-xl bg-transparent hover:bg-white/5 text-[#eceae1] border border-white/15 font-medium text-sm flex items-center justify-center gap-2.5 active:scale-[0.985] transition">
+          <svg class="w-4 h-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+      </div>
+
+      <p id="authFooterPrompt" class="text-center text-xs text-[#9aa192]">
+        Don't have an account? <button type="button" onclick="setAuthMode('register')" class="font-bold text-[#f3f4f0] hover:underline">Sign up</button>
+      </p>
+
+      <div id="authMessage" role="status" aria-live="polite" class="hidden p-3 rounded-xl text-xs font-medium text-center"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 1: APLIKASI UTAMA (MINIMALIST & RINGAN RAM)          -->
+  <!-- ========================================================= -->
+  <div id="appShell" class="hidden pb-36">
+    <!-- HEADER RAPI & TIDAK MENUMPUK -->
+    <header class="app-header sticky top-0 z-30 px-4 py-2.5">
+      <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-[#eceae1] text-[#161b12] flex items-center justify-center font-extrabold text-xs shrink-0">
+            HB
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="font-extrabold text-sm tracking-tight truncate">FT - HARDBAE</h1>
+              <span id="headerAdminBadge" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 shrink-0">
+                Admin
+              </span>
+            </div>
+            <div class="flex items-center gap-1.5 text-[11px]">
+              <span id="statusDot" class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
+              <span id="statusText" class="text-mut font-medium truncate">Menghubungkan...</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="headerAdminBtn" type="button" onclick="openAdminPanel()" aria-label="Buka Panel Admin" class="hidden min-h-[44px] px-3 rounded-xl tag-pill font-bold text-xs items-center gap-1">
+            Admin
+          </button>
+
+          <button type="button" onclick="loadDatabase(true)" aria-label="Muat ulang database" title="Muat ulang" class="w-11 h-11 rounded-xl tag-pill flex items-center justify-center text-sec">
+            <svg id="refreshIcon" class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+
+          <button type="button" onclick="toggleTheme()" aria-label="Ganti tema terang atau gelap" title="Tema Terang/Gelap" class="w-11 h-11 rounded-xl tag-pill flex items-center justify-center text-sec">
+            <svg id="iconSun" class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <svg id="iconMoon" class="w-4 h-4 hidden" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div id="mainContent" tabindex="-1" class="focus:outline-none">
+      <!-- TAB 1: RECENT (RIWAYAT PENCARIAN) -->
+      <section id="tab-recent" class="hidden tab-panel relative z-10 px-4 pt-4 max-w-xl mx-auto space-y-4">
+        <div class="clean-card rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-base">Riwayat Recent</h2>
+            <p id="recentSubtitle" class="text-xs text-mut mt-0.5">0 riwayat soal tersimpan</p>
+          </div>
+          <button id="clearRecentBtn" type="button" onclick="clearRecentHistory()" class="hidden min-h-[40px] px-3.5 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30 text-xs font-bold hover:bg-rose-500/25 transition">
+            Hapus Semua
+          </button>
+        </div>
+
+        <div id="recentCardsContainer" class="space-y-3.5"></div>
+      </section>
+
+      <!-- TAB 2: TANYA AI -->
+      <section id="tab-ai" class="hidden tab-panel relative z-10 px-4 pt-4 max-w-xl mx-auto space-y-4">
+        <div class="clean-card rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="font-bold text-base">Tanya AI</h2>
+              <p class="text-xs text-mut mt-0.5 leading-relaxed">Gunakan fitur ini jika soal belum ditemukan di database utama.</p>
+            </div>
+            <button type="button" onclick="clearAllAI()" class="shrink-0 min-h-[38px] px-3 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30 font-bold text-xs hover:bg-rose-500/25 transition">
+              Hapus Semua
+            </button>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="aiPrompt" class="block text-xs font-semibold text-mut">Pertanyaan atau soal ujian</label>
+            <textarea id="aiPrompt" rows="4" placeholder="Paste soal ujian beserta pilihan jawabannya di sini..." class="w-full rounded-xl themed-input p-3.5 text-sm leading-relaxed focus:outline-none"></textarea>
+          </div>
+
+          <div class="flex gap-2.5">
+            <button type="button" onclick="pasteToAI()" class="px-4 min-h-[44px] rounded-xl tag-pill font-bold text-xs">
+              Paste Soal
+            </button>
+            <button type="button" onclick="askGemini()" id="btnAskAI" class="btn-primary flex-1 min-h-[44px] rounded-xl font-bold text-sm">
+              Cari Jawaban AI
+            </button>
+          </div>
+
+          <div id="aiResponseBox" role="region" aria-live="polite" class="hidden answer-box rounded-xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold tracking-wide text-emerald-500">Jawaban AI</span>
+              <button type="button" onclick="copyAIResponse()" class="text-xs font-semibold px-3 min-h-[36px] rounded-full tag-pill">Salin</button>
+            </div>
+            <div id="aiResponse" class="text-sm font-medium leading-relaxed whitespace-pre-line"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3 (TENGAH / UTAMA): CARI JAWABAN (UKURAN BESAR SEPERTI TANYA AI) -->
+      <main id="tab-home" class="tab-panel relative z-10 px-4 pt-4 max-w-xl mx-auto space-y-4">
+        <div class="clean-card rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="font-bold text-base">Cari Jawaban</h2>
+              <p class="text-xs text-mut mt-0.5 leading-relaxed">Ketik atau tempel potongan soal ujian dari database.</p>
+            </div>
+            <button type="button" onclick="openModal('modalGuide')" class="shrink-0 min-h-[36px] px-3 rounded-xl tag-pill text-xs font-semibold">
+              Cara Pakai
+            </button>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="searchInput" class="block text-xs font-semibold text-mut">Potongan soal ujian</label>
+            <textarea
+              id="searchInput"
+              rows="4"
+              inputmode="search"
+              aria-label="Cari soal ujian"
+              placeholder="Ketik atau paste potongan soal ujian di sini..."
+              oninput="debouncedSearch()"
+              onpaste="handleSearchPaste(event)"
+              class="w-full rounded-xl themed-input p-3.5 text-sm leading-relaxed focus:outline-none"
+            ></textarea>
+          </div>
+
+          <div class="flex gap-2.5">
+            <button id="clearBtn" type="button" onclick="clearSearch()" aria-label="Hapus kata kunci pencarian" class="hidden px-3.5 min-h-[44px] rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30 font-bold text-xs">
+              Hapus
+            </button>
+            <button type="button" onclick="pasteFromClipboard()" class="px-4 min-h-[44px] rounded-xl tag-pill font-bold text-xs shrink-0">
+              Paste Soal
+            </button>
+            <button type="button" onclick="handleSearch(true)" class="btn-primary flex-1 min-h-[44px] rounded-xl font-bold text-sm">
+              Cari Jawaban
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 px-1 min-h-[28px]">
+          <span id="resultBadge" role="status" aria-live="polite" class="text-xs font-semibold text-mut">
+            Siap mencari jawaban
+          </span>
+        </div>
+
+        <div id="cardsContainer" class="space-y-3.5"></div>
+      </main>
+
+      <!-- TAB 4: RATING -->
+      <section id="tab-review" class="hidden tab-panel relative z-10 px-4 pt-4 max-w-xl mx-auto space-y-4">
+        <div class="clean-card rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-base">Rating Web FT - HARDBAE</h2>
+            <p class="text-xs text-mut mt-0.5">Penilaian pengguna apakah web ini bagus & membantu</p>
+          </div>
+          <div class="text-right shrink-0">
+            <div id="avgRatingText" class="text-xl font-extrabold text-amber-400">5.0 ★</div>
+            <div id="totalReviewText" class="text-[11px] text-mut">0 ulasan</div>
+          </div>
+        </div>
+
+        <form onsubmit="submitReview(event)" class="clean-card rounded-2xl p-4 sm:p-5 space-y-4">
+          <p class="text-xs font-bold text-mut">Tulis rating & ulasan</p>
+
+          <div class="space-y-1.5">
+            <span class="block text-xs font-medium text-sec">Apakah web ini bagus untuk digunakan?</span>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" id="btnRecYes" onclick="setRecommend(true)" class="min-h-[44px] px-3 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/35 font-bold text-xs transition">
+                Ya, Sangat Bagus
+              </button>
+              <button type="button" id="btnRecNo" onclick="setRecommend(false)" class="min-h-[44px] px-3 rounded-xl tag-pill font-bold text-xs">
+                Perlu Perbaikan
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <span class="block text-xs font-medium text-sec">Berikan rating bintang</span>
+            <div class="flex items-center gap-1" id="starContainer" role="radiogroup" aria-label="Pilih jumlah bintang">
+              <button type="button" onclick="setStars(1)" aria-label="1 bintang" class="star-btn min-w-[40px] min-h-[40px] rounded-lg text-2xl text-amber-400">★</button>
+              <button type="button" onclick="setStars(2)" aria-label="2 bintang" class="star-btn min-w-[40px] min-h-[40px] rounded-lg text-2xl text-amber-400">★</button>
+              <button type="button" onclick="setStars(3)" aria-label="3 bintang" class="star-btn min-w-[40px] min-h-[40px] rounded-lg text-2xl text-amber-400">★</button>
+              <button type="button" onclick="setStars(4)" aria-label="4 bintang" class="star-btn min-w-[40px] min-h-[40px] rounded-lg text-2xl text-amber-400">★</button>
+              <button type="button" onclick="setStars(5)" aria-label="5 bintang" class="star-btn min-w-[40px] min-h-[40px] rounded-lg text-2xl text-amber-400">★</button>
+              <span id="starLabel" class="text-xs font-semibold text-mut ml-2">5 / 5</span>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="reviewComment" class="block text-xs font-medium text-sec">Pengalaman menggunakan web</label>
+            <textarea id="reviewComment" rows="3" required placeholder="Tulis pengalaman kamu menggunakan aplikasi ini..." class="w-full rounded-xl themed-input p-3.5 text-sm leading-relaxed focus:outline-none"></textarea>
+          </div>
+
+          <button type="submit" id="btnSubmitReview" class="btn-primary w-full min-h-[46px] rounded-xl font-bold text-sm">
+            Kirim Rating
+          </button>
+        </form>
+
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-bold text-mut px-1">Ulasan Terbaru</h3>
+          <div id="reviewsList" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: PENGATURAN AKUN -->
+      <section id="tab-account" class="hidden tab-panel relative z-10 px-4 pt-4 max-w-xl mx-auto space-y-4">
+        <div class="clean-card rounded-2xl p-4 sm:p-5 flex items-center gap-3.5">
+          <div id="profileAvatar" class="w-12 h-12 rounded-2xl bg-[#eceae1] text-[#161b12] flex items-center justify-center font-extrabold text-base shrink-0">
+            HB
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <h2 id="profileNameDisplay" class="font-bold text-sm truncate">Pengguna HARDBAE</h2>
+              <span id="profileRoleBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full tag-pill shrink-0">
+                Member
+              </span>
+            </div>
+            <p id="profileCityDisplay" class="text-xs text-sec truncate mt-0.5">Kota Asal</p>
+            <p id="profileEmailDisplay" class="text-[11px] text-mut truncate">email@domain.com</p>
+          </div>
+        </div>
+
+        <div id="adminPanelCard" class="hidden">
+          <button type="button" onclick="openAdminPanel()" class="btn-primary w-full p-4 rounded-2xl flex items-center justify-between gap-3 text-left">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <p class="font-extrabold text-sm">Panel Admin</p>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#161b12] text-[#eceae1]">Pengelola</span>
+              </div>
+              <p class="text-xs text-[#3c4235] truncate mt-0.5">Kelola API Key AI, Pengumuman, Kotak Masuk, QRIS & Soal</p>
+            </div>
+            <span class="text-lg font-bold" aria-hidden="true">›</span>
+          </button>
+        </div>
+
+        <div class="clean-card rounded-2xl divide-y divide-stone-500/15 overflow-hidden">
+          <button type="button" onclick="openAnnouncementsModal()" class="w-full p-3.5 min-h-[60px] flex items-center justify-between gap-3 text-left hover:bg-white/5 transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl tag-pill flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 text-sec" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+              </div>
+              <div class="min-w-0">
+                <p class="font-semibold text-sm leading-snug">Notifikasi & Pengumuman Admin</p>
+                <p class="text-xs text-mut truncate">Informasi terbaru dari admin</p>
+              </div>
+            </div>
+            <span class="text-mut" aria-hidden="true">›</span>
+          </button>
+
+          <button type="button" onclick="openModal('modalGuide')" class="w-full p-3.5 min-h-[60px] flex items-center justify-between gap-3 text-left hover:bg-white/5 transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl tag-pill flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 text-sec" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+              </div>
+              <div class="min-w-0">
+                <p class="font-semibold text-sm leading-snug">Cara Penggunaan</p>
+                <p class="text-xs text-mut truncate">Panduan fitur Kunci Jawaban FT</p>
+              </div>
+            </div>
+            <span class="text-mut" aria-hidden="true">›</span>
+          </button>
+
+          <button type="button" onclick="openDonateModal()" class="w-full p-3.5 min-h-[60px] flex items-center justify-between gap-3 text-left hover:bg-white/5 transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl tag-pill flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 text-sec" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+              <div class="min-w-0">
+                <p class="font-semibold text-sm leading-snug">Patungan Renew Domain</p>
+                <p class="text-xs text-mut truncate">QRIS donasi & Top 7 kontributor</p>
+              </div>
+            </div>
+            <span class="text-mut" aria-hidden="true">›</span>
+          </button>
+
+          <button type="button" onclick="openModal('modalFeedback')" class="w-full p-3.5 min-h-[60px] flex items-center justify-between gap-3 text-left hover:bg-white/5 transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl tag-pill flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 text-sec" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+              </div>
+              <div class="min-w-0">
+                <p class="font-semibold text-sm leading-snug">Kritik / Saran / Laporkan</p>
+                <p class="text-xs text-mut truncate">Sampaikan masukan ke pengelola</p>
+              </div>
+            </div>
+            <span class="text-mut" aria-hidden="true">›</span>
+          </button>
+
+          <button type="button" onclick="openModal('modalPrivacy')" class="w-full p-3.5 min-h-[60px] flex items-center justify-between gap-3 text-left hover:bg-white/5 transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl tag-pill flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 text-sec" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              </div>
+              <div class="min-w-0">
+                <p class="font-semibold text-sm leading-snug">Akun dan Privasi</p>
+                <p class="text-xs text-mut truncate">Ubah nama, kota asal, dan password</p>
+              </div>
+            </div>
+            <span class="text-mut" aria-hidden="true">›</span>
+          </button>
+
+          <button type="button" onclick="handleLogout()" class="w-full p-3.5 min-h-[60px] flex items-center justify-between gap-3 text-left hover:bg-rose-500/10 transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+              </div>
+              <div class="min-w-0">
+                <p class="font-semibold text-sm text-rose-400 leading-snug">Keluar Akun</p>
+                <p class="text-xs text-mut truncate">Keluar dari sesi saat ini</p>
+              </div>
+            </div>
+            <span class="text-rose-400" aria-hidden="true">›</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- HOMEBAR NAVIGATION: RECENT, TANYA AI, [CARI BESAR], RATING, AKUN -->
+    <!-- ========================================================= -->
+    <nav aria-label="Navigasi Utama" class="fixed left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-md homebar-shell">
+      <div class="homebar-grid" role="tablist">
+        <!-- 1. RECENT -->
+        <button type="button" role="tab" aria-selected="false" onclick="switchTab('recent')" id="nav-recent" aria-label="Recent" class="homebar-btn">
+          <svg class="w-4 h-4 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span>Recent</span>
+        </button>
+
+        <!-- 2. TANYA AI -->
+        <button type="button" role="tab" aria-selected="false" onclick="switchTab('ai')" id="nav-ai" aria-label="Tanya AI" class="homebar-btn">
+          <svg class="w-4 h-4 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 3L3 10.5l7.5 3L13.5 21 21 3z"/>
+          </svg>
+          <span>Tanya AI</span>
+        </button>
+
+        <!-- 3. TOMBOL BESAR CARI JAWABAN (TENGAH) -->
+        <div class="homebar-center-wrap">
+          <button type="button" role="tab" aria-selected="true" onclick="switchTab('home')" id="nav-home" aria-label="Cari Jawaban" class="homebar-btn homebar-center-btn active">
+            <svg class="w-5 h-5 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+            </svg>
+            <span>Cari</span>
+          </button>
+        </div>
+
+        <!-- 4. RATING -->
+        <button type="button" role="tab" aria-selected="false" onclick="switchTab('review')" id="nav-review" aria-label="Rating" class="homebar-btn">
+          <svg class="w-4 h-4 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+          </svg>
+          <span>Rating</span>
+        </button>
+
+        <!-- 5. AKUN -->
+        <button type="button" role="tab" aria-selected="false" onclick="switchTab('account')" id="nav-account" aria-label="Pengaturan Akun" class="homebar-btn">
+          <svg class="w-4 h-4 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+          </svg>
+          <span>Akun</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL KHUSUS PANEL ADMIN (HANYA semut3737@gmail.com)      -->
+  <!-- ========================================================= -->
+  <div id="modalAdminPanel" role="dialog" aria-modal="true" aria-labelledby="titleAdminPanel" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+    <div class="modal-surface w-full max-w-xl rounded-3xl p-4 sm:p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-stone-500/20 pb-3">
+        <div>
+          <h3 id="titleAdminPanel" class="font-extrabold text-base">Panel Kontrol Admin</h3>
+          <p class="text-[11px] text-mut font-medium">semut3737@gmail.com</p>
+        </div>
+        <button type="button" onclick="closeModal('modalAdminPanel')" aria-label="Tutup Panel Admin" class="w-10 h-10 rounded-full tag-pill font-bold text-xs flex items-center justify-center">✕</button>
+      </div>
+
+      <div role="tablist" aria-label="Menu Admin" class="grid grid-cols-4 gap-1.5 p-1 rounded-2xl themed-input text-xs font-bold">
+        <button type="button" role="tab" aria-selected="true" onclick="switchAdminTab('announce')" id="admTab-announce" class="min-h-[40px] px-1 rounded-xl bg-[#eceae1] text-[#161b12] transition">Info</button>
+        <button type="button" role="tab" aria-selected="false" onclick="switchAdminTab('inbox')" id="admTab-inbox" class="min-h-[40px] px-1 rounded-xl text-mut transition">Masuk</button>
+        <button type="button" role="tab" aria-selected="false" onclick="switchAdminTab('donate')" id="admTab-donate" class="min-h-[40px] px-1 rounded-xl text-mut transition">API/QRIS</button>
+        <button type="button" role="tab" aria-selected="false" onclick="switchAdminTab('soal')" id="admTab-soal" class="min-h-[40px] px-1 rounded-xl text-mut transition">Soal</button>
+      </div>
+
+      <div id="admSec-announce" class="space-y-4">
+        <form onsubmit="adminCreateAnnouncement(event)" class="p-3.5 rounded-2xl themed-input space-y-2.5">
+          <p class="text-xs font-bold text-sec">Buat pengumuman baru</p>
+          <input id="admAnnBadge" type="text" required placeholder="Label (Contoh: Update Soal / Info Penting)" aria-label="Label pengumuman" class="w-full min-h-[40px] rounded-xl themed-input px-3 py-2 text-xs focus:outline-none" />
+          <input id="admAnnTitle" type="text" required placeholder="Judul Pengumuman" aria-label="Judul pengumuman" class="w-full min-h-[42px] rounded-xl themed-input px-3 py-2 text-sm focus:outline-none" />
+          <textarea id="admAnnBody" rows="3" required placeholder="Isi pengumuman untuk seluruh pengguna..." aria-label="Isi pengumuman" class="w-full rounded-xl themed-input p-3 text-xs leading-relaxed focus:outline-none"></textarea>
+          <button type="submit" class="btn-primary w-full min-h-[42px] rounded-xl font-bold text-xs">
+            Terbitkan Pengumuman
+          </button>
+        </form>
+
+        <div class="space-y-2">
+          <p class="text-xs font-bold text-mut">Daftar pengumuman aktif</p>
+          <div id="adminAnnouncementsList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <div id="admSec-inbox" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-bold text-sec">Kotak masuk pengguna</p>
+          <button type="button" onclick="loadAdminInbox()" class="min-h-[36px] text-xs px-3 rounded-lg tag-pill font-bold">Refresh</button>
+        </div>
+        <div id="adminInboxList" class="space-y-2.5">
+          <p class="text-xs text-mut text-center py-4">Memuat laporan pengguna...</p>
+        </div>
+      </div>
+
+      <div id="admSec-donate" class="hidden space-y-4">
+        <form onsubmit="adminSaveGeminiKey(event)" class="p-3.5 rounded-2xl themed-input space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="admGeminiKeyInput" class="text-xs font-bold text-sec">Gemini API Key Global (Tanya AI)</label>
+            <span id="admGeminiKeyStatus" class="text-[10px] font-bold px-2 py-0.5 rounded-full tag-pill text-amber-400">Belum Diisi</span>
+          </div>
+          <input id="admGeminiKeyInput" type="text" autocomplete="off" data-lpignore="true" placeholder="Tempel AIzaSy... di sini (Hanya Admin)" class="w-full min-h-[42px] rounded-xl themed-input px-3 py-2 text-xs focus:outline-none" />
+          <p class="text-[11px] text-mut leading-relaxed">API Key ini tersimpan di database untuk seluruh pengguna saat memakai Tanya AI. Pengguna biasa tidak dapat melihat atau mengubahnya.</p>
+          <button type="submit" id="btnAdmSaveKey" class="btn-primary w-full min-h-[42px] rounded-xl font-bold text-xs">
+            Simpan Gemini API Key
+          </button>
+        </form>
+
+        <form onsubmit="adminSaveQris(event)" class="p-3.5 rounded-2xl themed-input space-y-2.5">
+          <label for="admQrisUrlInput" class="block text-xs font-bold text-sec">Pengaturan gambar QRIS</label>
+          <input id="admQrisUrlInput" type="text" placeholder="https://... (Kosongkan untuk QRIS default)" class="w-full min-h-[42px] rounded-xl themed-input px-3 py-2 text-xs focus:outline-none" />
+          <input id="admQrisFileInput" type="file" accept="image/*" aria-label="Unggah file gambar QRIS" onchange="handleQrisFileUpload(event)" class="w-full text-xs text-mut file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#eceae1] file:text-[#161b12]" />
+          <button type="submit" class="btn-primary w-full min-h-[42px] rounded-xl font-bold text-xs">
+            Simpan QRIS
+          </button>
+        </form>
+
+        <form onsubmit="adminSaveContributors(event)" class="p-3.5 rounded-2xl themed-input space-y-2.5">
+          <p class="text-xs font-bold text-sec">Edit Top 7 kontributor teratas</p>
+          <div id="admContributorsInputs" class="space-y-2"></div>
+          <button type="submit" class="btn-primary w-full min-h-[42px] rounded-xl font-bold text-xs">
+            Simpan Top 7 Kontributor
+          </button>
+        </form>
+      </div>
+
+      <div id="admSec-soal" class="hidden space-y-4">
+        <form onsubmit="adminAddQuestion(event)" class="p-3.5 rounded-2xl themed-input space-y-2.5">
+          <label for="admNewSoalTable" class="block text-xs font-bold text-sec">Tambah soal & jawaban baru</label>
+          <select id="admNewSoalTable" class="w-full min-h-[42px] rounded-xl themed-input px-3 py-2 text-xs focus:outline-none">
+            <option value="Transaksi_persiapan">Tabel: Transaksi_persiapan</option>
+            <option value="Transaksi_penutupan">Tabel: Transaksi_penutupan</option>
+            <option value="Transaksi_kasir_pesanan_online">Tabel: Transaksi_kasir_pesanan_online</option>
+            <option value="t_pos">Tabel: t_pos</option>
+            <option value="etrans1">Tabel: etrans1</option>
+            <option value="Ft 1">Tabel: Ft 1</option>
+            <option value="Kisi_kisi">Tabel: Kisi_kisi</option>
+            <option value="kisi_kisi_soft_skill">Tabel: kisi_kisi_soft_skill</option>
+            <option value="bank_soal">Tabel: bank_soal</option>
+            <option value="beanspot_bank_soal">Tabel: beanspot_bank_soal</option>
+            <option value="service">Tabel: service</option>
+            <option value="store_performance">Tabel: store_performance</option>
+            <option value="d3_beanspot">Tabel: d3_beanspot (D3 Beanspot)</option>
+            <option value="d3_pesanan_online">Tabel: d3_pesanan_online (D3 Pesanan Online)</option>
+            <option value="d3_service">Tabel: d3_service (D3 Service)</option>
+            <option value="d3_store_perform">Tabel: d3_store_perform (D3 Store Perform)</option>
+            <option value="d3_store_apps">Tabel: d3_store_apps (D3 Store Apps)</option>
+            <option value="d3_self_task_people">Tabel: d3_self_task_people (D3 Self, Task, People)</option>
+          </select>
+          <textarea id="admNewQuestion" rows="3" required placeholder="Tulis pertanyaan soal..." aria-label="Pertanyaan soal baru" class="w-full rounded-xl themed-input p-2.5 text-xs leading-relaxed focus:outline-none"></textarea>
+          <input id="admNewAnswer" type="text" required placeholder="Tulis kunci jawaban yang benar..." aria-label="Kunci jawaban baru" class="w-full min-h-[42px] rounded-xl themed-input px-3 py-2 text-xs focus:outline-none" />
+          <button type="submit" id="btnAdmAddSoal" class="btn-primary w-full min-h-[42px] rounded-xl font-bold text-xs">
+            Simpan Soal ke Database
+          </button>
+        </form>
+
+        <div class="p-3.5 rounded-2xl themed-input space-y-2.5">
+          <label for="admSearchSoalInput" class="block text-xs font-bold text-sec">Cari & edit / hapus soal</label>
+          <input id="admSearchSoalInput" type="text" oninput="adminSearchSoal()" placeholder="Ketik kata kunci soal yang mau diedit..." class="w-full min-h-[42px] rounded-xl themed-input px-3 py-2 text-xs focus:outline-none" />
+          <div id="admSoalResults" class="space-y-2.5 max-h-64 overflow-y-auto"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALS SUB-MENU AKUN -->
+  <div id="modalAnnouncements" role="dialog" aria-modal="true" aria-labelledby="titleAnnouncements" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div class="modal-surface w-full max-w-lg rounded-3xl p-5 space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-stone-500/20 pb-3">
+        <h3 id="titleAnnouncements" class="font-bold text-base">Notifikasi & Pengumuman Admin</h3>
+        <button type="button" onclick="closeModal('modalAnnouncements')" aria-label="Tutup Pengumuman" class="w-10 h-10 rounded-full tag-pill font-bold text-xs flex items-center justify-center">✕</button>
+      </div>
+      <div id="announcementsContainer" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <div id="modalGuide" role="dialog" aria-modal="true" aria-labelledby="titleGuide" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div class="modal-surface w-full max-w-lg rounded-3xl p-5 space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-stone-500/20 pb-3">
+        <h3 id="titleGuide" class="font-bold text-base">Panduan Fitur Kunci Jawaban FT</h3>
+        <button type="button" onclick="closeModal('modalGuide')" aria-label="Tutup Panduan" class="w-10 h-10 rounded-full tag-pill font-bold text-xs flex items-center justify-center">✕</button>
+      </div>
+      <ol class="space-y-3 text-xs text-sec leading-relaxed list-decimal list-inside">
+        <li class="p-3.5 rounded-xl themed-input"><b>Cari Jawaban (Tombol Besar Tengah):</b> Tempel potongan kalimat soal ujian menggunakan tombol <b>Paste Soal</b> lalu tekan <b>Cari Jawaban</b>. Sistem otomatis menampilkan maksimal 5 jawaban paling relevan (100%–50%).</li>
+        <li class="p-3.5 rounded-xl themed-input"><b>Tab Recent:</b> Buka menu <b>Recent</b> di pojok kiri bawah untuk melihat riwayat soal yang baru saja kamu cari atau salin.</li>
+        <li class="p-3.5 rounded-xl themed-input"><b>Tanya AI:</b> Jika soal baru belum ada di database, buka menu <b>Tanya AI</b> dan gunakan tombol <b>Hapus Semua</b> untuk membersihkan riwayat tanya AI kapan saja.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div id="modalDonate" role="dialog" aria-modal="true" aria-labelledby="titleDonate" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div class="modal-surface w-full max-w-lg rounded-3xl p-5 space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-stone-500/20 pb-3">
+        <h3 id="titleDonate" class="font-bold text-base">Patungan Renew Domain & Server</h3>
+        <button type="button" onclick="closeModal('modalDonate')" aria-label="Tutup Donasi" class="w-10 h-10 rounded-full tag-pill font-bold text-xs flex items-center justify-center">✕</button>
+      </div>
+      <div class="p-4 rounded-2xl bg-white text-slate-900 text-center space-y-2">
+        <div class="flex items-center justify-center gap-2">
+          <span class="font-black text-sm tracking-widest text-rose-600">QRIS</span>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">HARDBAE STORE</span>
+        </div>
+        <div id="qrisDisplayBox" class="w-48 h-48 mx-auto p-2 border-2 border-slate-200 rounded-xl flex items-center justify-center bg-white overflow-hidden"></div>
+        <p class="text-[11px] font-semibold text-slate-600">Scan via DANA, GoPay, OVO, ShopeePay, BCA, Mandiri, BRI</p>
+      </div>
+      <div class="space-y-2">
+        <p class="text-xs font-bold text-sec">Top 7 kontributor teratas</p>
+        <div id="topContributorsList" class="space-y-1.5 text-xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalFeedback" role="dialog" aria-modal="true" aria-labelledby="titleFeedback" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div class="modal-surface w-full max-w-lg rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-stone-500/20 pb-3">
+        <h3 id="titleFeedback" class="font-bold text-base">Kritik / Saran / Laporkan</h3>
+        <button type="button" onclick="closeModal('modalFeedback')" aria-label="Tutup Kritik dan Saran" class="w-10 h-10 rounded-full tag-pill font-bold text-xs flex items-center justify-center">✕</button>
+      </div>
+      <form onsubmit="submitFeedback(event)" class="space-y-3.5">
+        <div class="space-y-1.5">
+          <label for="feedbackCategory" class="block text-xs font-semibold text-mut">Kategori masukan</label>
+          <select id="feedbackCategory" class="w-full min-h-[44px] rounded-xl themed-input px-3 py-2.5 text-sm focus:outline-none">
+            <option value="Saran Fitur">Saran Fitur Baru</option>
+            <option value="Laporkan Jawaban Salah">Laporkan Kunci Jawaban Salah</option>
+            <option value="Kritik">Kritik & Masukan</option>
+            <option value="Konfirmasi Donasi">Konfirmasi Patungan Domain</option>
+          </select>
+        </div>
+        <div class="space-y-1.5">
+          <label for="feedbackText" class="block text-xs font-semibold text-mut">Isi pesan</label>
+          <textarea id="feedbackText" rows="4" required placeholder="Tulis detail masukan atau soal yang perlu diperbaiki..." class="w-full rounded-xl themed-input p-3.5 text-sm leading-relaxed focus:outline-none"></textarea>
+        </div>
+        <button type="submit" id="btnSendFeedback" class="btn-primary w-full min-h-[46px] rounded-xl font-bold text-sm">
+          Kirim ke Pengelola
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modalPrivacy" role="dialog" aria-modal="true" aria-labelledby="titlePrivacy" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div class="modal-surface w-full max-w-lg rounded-3xl p-5 space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-stone-500/20 pb-3">
+        <h3 id="titlePrivacy" class="font-bold text-base">Akun dan Privasi</h3>
+        <button type="button" onclick="closeModal('modalPrivacy')" aria-label="Tutup Pengaturan Akun" class="w-10 h-10 rounded-full tag-pill font-bold text-xs flex items-center justify-center">✕</button>
+      </div>
+      <form onsubmit="updateProfileInfo(event)" class="space-y-3.5">
+        <p class="text-xs font-bold text-sec">Profil pengguna</p>
+        <div class="space-y-1.5">
+          <label for="editNameInput" class="block text-xs font-semibold text-mut">Nama lengkap / panggilan</label>
+          <input id="editNameInput" type="text" required class="w-full min-h-[44px] rounded-xl themed-input px-3 py-2.5 text-sm focus:outline-none" />
+        </div>
+        <div class="space-y-1.5">
+          <label for="editCityInput" class="block text-xs font-semibold text-mut">Kota asal</label>
+          <input id="editCityInput" type="text" required class="w-full min-h-[44px] rounded-xl themed-input px-3 py-2.5 text-sm focus:outline-none" />
+        </div>
+        <button type="submit" class="btn-primary w-full min-h-[44px] rounded-xl font-bold text-xs">
+          Simpan Perubahan Profil
+        </button>
+      </form>
+      <hr class="border-stone-500/20" />
+      <form onsubmit="updateUserPassword(event)" class="space-y-3.5">
+        <p class="text-xs font-bold text-sec">Keamanan password</p>
+        <div class="space-y-1.5">
+          <label for="newPasswordInput" class="block text-xs font-semibold text-mut">Password baru (Min. 6 karakter)</label>
+          <input id="newPasswordInput" type="text" autocomplete="off" data-lpignore="true" style="-webkit-text-security: disc;" minlength="6" required placeholder="Masukkan password baru" class="w-full min-h-[44px] rounded-xl themed-input px-3 py-2.5 text-sm focus:outline-none" />
+        </div>
+        <button type="submit" class="w-full min-h-[44px] rounded-xl tag-pill font-bold text-xs">
+          Perbarui Password
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" role="status" aria-live="polite" class="toast-pill fixed left-1/2 z-50 px-4 py-2.5 rounded-full bg-[#eceae1] text-[#161b12] font-bold text-xs shadow-lg opacity-0 pointer-events-none">
+    Berhasil!
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. KONFIGURASI SUPABASE & ADMIN (18 MODUL)
+    // ==========================================
+    const SUPABASE_URL = "https://idqrzpmdztxcipdpquiu.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_XL25Dj8GsNO6No2uTzcOVQ_4Z39mahn";
+    const DEFAULT_TABLES = [
+      "bank_soal",
+      "beanspot_bank_soal",
+      "etrans1",
+      "Ft 1",
+      "Kisi_kisi",
+      "kisi_kisi_soft_skill",
+      "service",
+      "store_performance",
+      "t_pos",
+      "Transaksi_kasir_pesanan_online",
+      "Transaksi_penutupan",
+      "Transaksi_persiapan",
+      "d3_beanspot",
+      "d3_pesanan_online",
+      "d3_service",
+      "d3_store_perform",
+      "d3_store_apps",
+      "d3_self_task_people"
+    ];
+    const ADMIN_EMAIL = "semut3737@gmail.com";
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let currentUser = null;
+    let isAdminUser = false;
+    let totalSoalCount = 743398;
+    let currentDisplayed = [];
+    let currentRecentList = [];
+    let isDatabaseLoaded = false;
+    let recentSaveTimer = null;
+    let searchDebounceTimer = null;
+    let toastTimer = null;
+    let tableSchemaMap = {};
+    let globalGeminiApiKey = (localStorage.getItem("hardbae_gemini_key") || "").trim();
+
+    let selectedStars = 5;
+    let isRecommended = true;
+
+    const savedTheme = localStorage.getItem("hardbae_theme") || "dark";
+    applyTheme(savedTheme);
+
+    function applyTheme(mode) {
+      const html = document.documentElement;
+      const sun = document.getElementById("iconSun");
+      const moon = document.getElementById("iconMoon");
+      if (mode === "light") {
+        html.classList.remove("dark");
+        html.classList.add("light");
+        if (sun) sun.classList.add("hidden");
+        if (moon) moon.classList.remove("hidden");
+      } else {
+        html.classList.remove("light");
+        html.classList.add("dark");
+        if (sun) sun.classList.remove("hidden");
+        if (moon) moon.classList.add("hidden");
+      }
+      localStorage.setItem("hardbae_theme", mode);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.contains("dark");
+      applyTheme(isDark ? "light" : "dark");
+    }
+
+    // ==========================================
+    // MANAJEMEN GEMINI API KEY (KHUSUS ADMIN)
+    // ==========================================
+    function syncAdminGeminiKeyUI() {
+      const statusBadge = document.getElementById("admGeminiKeyStatus");
+      const inputEl = document.getElementById("admGeminiKeyInput");
+      if (!statusBadge || !inputEl) return;
+
+      if (globalGeminiApiKey) {
+        const preview = globalGeminiApiKey.length > 8
+          ? `${globalGeminiApiKey.slice(0, 6)}••••${globalGeminiApiKey.slice(-4)}`
+          : "Aktif";
+        statusBadge.innerText = `Aktif (${preview})`;
+        statusBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full tag-pill text-emerald-400";
+        inputEl.value = globalGeminiApiKey;
+      } else {
+        statusBadge.innerText = "Belum Diisi";
+        statusBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full tag-pill text-amber-400";
+        inputEl.value = "";
+      }
+    }
+
+    async function adminSaveGeminiKey(e) {
+      e.preventDefault();
+      if (!isAdminUser) {
+        showToast("Hanya Admin yang dapat mengubah API Key!");
+        return;
+      }
+
+      const val = document.getElementById("admGeminiKeyInput").value.trim();
+      const btn = document.getElementById("btnAdmSaveKey");
+      btn.disabled = true;
+      btn.innerText = "Menyimpan...";
+
+      try {
+        globalGeminiApiKey = val;
+        if (val) {
+          localStorage.setItem("hardbae_gemini_key", val);
+        } else {
+          localStorage.removeItem("hardbae_gemini_key");
+        }
+
+        const { error } = await sb
+          .from("app_settings")
+          .upsert([{ key: "gemini_api_key", value: val }]);
+
+        syncAdminGeminiKeyUI();
+        if (error) {
+          showToast("Tersimpan lokal, cek izin tabel app_settings: " + error.message);
+        } else {
+          showToast("Gemini API Key berhasil disimpan untuk semua user!");
+        }
+      } catch (err) {
+        showToast("Gagal menyimpan API Key.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Simpan Gemini API Key";
+      }
+    }
+
+    // ==========================================
+    // 2. SISTEM LOGIN & SIGN UP (AUTHENTICATION)
+    // ==========================================
+    function togglePasswordVisibility(inputId) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      el.type = el.type === "password" ? "text" : "password";
+    }
+
+    function setAuthMode(mode) {
+      const loginForm = document.getElementById("loginForm");
+      const regForm = document.getElementById("registerForm");
+      const btnLogin = document.getElementById("tabBtnLogin");
+      const btnReg = document.getElementById("tabBtnRegister");
+      const footerPrompt = document.getElementById("authFooterPrompt");
+      document.getElementById("authMessage").classList.add("hidden");
+
+      if (mode === "login") {
+        loginForm.classList.remove("hidden");
+        regForm.classList.add("hidden");
+        btnLogin.setAttribute("aria-selected", "true");
+        btnReg.setAttribute("aria-selected", "false");
+        btnLogin.className = "min-h-[44px] pb-3 text-center text-[15px] font-semibold text-[#f3f4f0] border-b-2 border-[#eceae1] transition";
+        btnReg.className = "min-h-[44px] pb-3 text-center text-[15px] font-medium text-[#9aa192] border-b-2 border-transparent hover:text-[#cbd0c5] transition";
+        footerPrompt.innerHTML = `Don't have an account? <button type="button" onclick="setAuthMode('register')" class="font-bold text-[#f3f4f0] hover:underline">Sign up</button>`;
+      } else {
+        loginForm.classList.add("hidden");
+        regForm.classList.remove("hidden");
+        btnReg.setAttribute("aria-selected", "true");
+        btnLogin.setAttribute("aria-selected", "false");
+        btnReg.className = "min-h-[44px] pb-3 text-center text-[15px] font-semibold text-[#f3f4f0] border-b-2 border-[#eceae1] transition";
+        btnLogin.className = "min-h-[44px] pb-3 text-center text-[15px] font-medium text-[#9aa192] border-b-2 border-transparent hover:text-[#cbd0c5] transition";
+        footerPrompt.innerHTML = `Already have an account? <button type="button" onclick="setAuthMode('login')" class="font-bold text-[#f3f4f0] hover:underline">Sign in</button>`;
+      }
+    }
+
+    function getAuthRedirectUrl() {
+      return window.location.origin + window.location.pathname;
+    }
+
+    async function handleForgotPassword() {
+      const emailInput = document.getElementById("loginEmail");
+      const email = (emailInput?.value || "").trim().toLowerCase();
+      if (!email) {
+        showAuthMsg("Isi kolom Email terlebih dahulu untuk reset password.", true);
+        emailInput?.focus();
+        return;
+      }
+
+      try {
+        const { error } = await sb.auth.resetPasswordForEmail(email, {
+          redirectTo: getAuthRedirectUrl()
+        });
+        if (error) {
+          showAuthMsg("Gagal mengirim link reset: " + error.message, true);
+        } else {
+          showAuthMsg("Link reset password telah dikirim ke " + email + ". Cek Inbox atau folder Spam.", false);
+        }
+      } catch (err) {
+        showAuthMsg("Kesalahan jaringan saat mengirim permintaan reset password.", true);
+      }
+    }
+
+    async function handlePasswordRecoveryFromUrl(session) {
+      const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      const isRecovery = hashParams.get("type") === "recovery" || window.location.search.includes("type=recovery");
+      if (!isRecovery || !session?.user) return;
+
+      const newPass = window.prompt("Masukkan password baru Anda (minimal 6 karakter):");
+      if (newPass && newPass.length >= 6) {
+        const { error } = await sb.auth.updateUser({ password: newPass });
+        if (error) {
+          showAuthMsg("Gagal memperbarui password: " + error.message, true);
+        } else {
+          window.history.replaceState({}, document.title, getAuthRedirectUrl());
+          showAuthMsg("Password berhasil diperbarui! Silakan masuk.", false);
+        }
+      }
+    }
+
+    function showAuthMsg(text, isError = true) {
+      const box = document.getElementById("authMessage");
+      box.classList.remove("hidden");
+      box.className = `p-3 rounded-xl text-xs font-medium text-center ${
+        isError
+          ? "bg-rose-500/15 text-rose-300 border border-rose-500/30"
+          : "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
+      }`;
+      box.innerText = text;
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById("regName").value.trim();
+      const city = document.getElementById("regCity").value.trim();
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const password = document.getElementById("regPassword").value;
+      const btn = document.getElementById("btnRegSubmit");
+
+      btn.disabled = true;
+      btn.innerText = "Creating account...";
+
+      try {
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { full_name: name, kota_asal: city }
+          }
+        });
+
+        if (error) {
+          showAuthMsg(error.message, true);
+        } else if (data.user && data.session) {
+          enterApp({ id: data.user.id, email: data.user.email, name, city });
+        } else {
+          showAuthMsg("Account created! Please Sign In.", false);
+          setAuthMode("login");
+          document.getElementById("loginEmail").value = email;
+        }
+      } catch (err) {
+        showAuthMsg("Terjadi kesalahan koneksi saat mendaftar.", true);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Sign Up";
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const password = document.getElementById("loginPassword").value;
+      const btn = document.getElementById("btnLoginSubmit");
+
+      btn.disabled = true;
+      btn.innerText = "Signing in...";
+
+      try {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          if (error.message.toLowerCase().includes("email not confirmed")) {
+            showAuthMsg("Email belum dikonfirmasi. Matikan 'Confirm email' di Supabase Auth.", true);
+          } else {
+            showAuthMsg("Email atau password salah.", true);
+          }
+        } else if (data.user) {
+          const meta = data.user.user_metadata || {};
+          enterApp({
+            id: data.user.id,
+            email: data.user.email,
+            name: meta.full_name || email.split("@")[0],
+            city: meta.kota_asal || "Indonesia",
+            recent_questions: meta.recent_questions || []
+          });
+        }
+      } catch (err) {
+        showAuthMsg("Gagal terhubung ke server autentikasi.", true);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Sign In";
+      }
+    }
+
+    function setAuthInputsDisabled(disabled) {
+      ["loginEmail", "loginPassword", "regName", "regCity", "regEmail", "regPassword"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.disabled = disabled;
+          if (disabled && id.toLowerCase().includes("password")) el.value = "";
+        }
+      });
+    }
+
+    function enterApp(userObj) {
+      currentUser = userObj;
+      isAdminUser = (currentUser.email || "").toLowerCase().trim() === ADMIN_EMAIL;
+
+      if (Array.isArray(userObj.recent_questions) && userObj.recent_questions.length > 0) {
+        localStorage.setItem(getUserRecentKey(), JSON.stringify(userObj.recent_questions));
+      }
+
+      setAuthInputsDisabled(true);
+      const authEl = document.getElementById("authScreen");
+      if (authEl) authEl.remove();
+      document.getElementById("appShell").classList.remove("hidden");
+
+      applyRolePermissions();
+      syncProfileUI();
+
+      renderRecentState();
+      renderEmptySearchState();
+      if (!isDatabaseLoaded) {
+        isDatabaseLoaded = true;
+        loadDatabase();
+      }
+      loadReviews();
+      loadDynamicSiteConfig();
+    }
+
+    function applyRolePermissions() {
+      const headerBadge = document.getElementById("headerAdminBadge");
+      const headerBtn = document.getElementById("headerAdminBtn");
+      const adminCard = document.getElementById("adminPanelCard");
+      const roleBadge = document.getElementById("profileRoleBadge");
+
+      if (isAdminUser) {
+        headerBadge.classList.remove("hidden");
+        headerBtn.classList.remove("hidden");
+        headerBtn.classList.add("flex");
+        adminCard.classList.remove("hidden");
+        roleBadge.innerText = "Admin";
+      } else {
+        headerBadge.classList.add("hidden");
+        headerBtn.classList.add("hidden");
+        headerBtn.classList.remove("flex");
+        adminCard.classList.add("hidden");
+        roleBadge.innerText = "Member";
+      }
+    }
+
+    function syncProfileUI() {
+      if (!currentUser) return;
+      const initials = currentUser.name
+        .split(" ")
+        .map(w => w[0])
+        .slice(0, 2)
+        .join("")
+        .toUpperCase() || "HB";
+
+      document.getElementById("profileAvatar").innerText = initials;
+      document.getElementById("profileNameDisplay").innerText = currentUser.name;
+      document.getElementById("profileCityDisplay").innerText = currentUser.city;
+      document.getElementById("profileEmailDisplay").innerText = currentUser.email;
+
+      document.getElementById("editNameInput").value = currentUser.name;
+      document.getElementById("editCityInput").value = currentUser.city;
+    }
+
+    async function handleLogout() {
+      await sb.auth.signOut();
+      currentUser = null;
+      isAdminUser = false;
+      setAuthInputsDisabled(false);
+      showToast("Berhasil keluar akun");
+      setTimeout(() => window.location.reload(), 300);
+    }
+
+    async function handleOAuthLogin(provider) {
+      const btn = document.getElementById("btnGoogleOAuth");
+      const origHTML = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span>Connecting to Google...</span>`;
+      document.getElementById("authMessage").classList.add("hidden");
+
+      try {
+        const redirectUrl = getAuthRedirectUrl();
+        const { data, error } = await sb.auth.signInWithOAuth({
+          provider: provider,
+          options: {
+            redirectTo: redirectUrl,
+            skipBrowserRedirect: true,
+            queryParams: provider === "google" ? { access_type: "offline", prompt: "select_account" } : undefined
+          }
+        });
+
+        if (!error && data?.url) {
+          window.location.assign(data.url);
+          return;
+        }
+
+        if (error) {
+          showAuthMsg(`Gagal login Google: ${error.message}`, true);
+          btn.disabled = false;
+          btn.innerHTML = origHTML;
+        }
+      } catch (err) {
+        showAuthMsg("Terjadi kesalahan koneksi saat membuka halaman login.", true);
+        btn.disabled = false;
+        btn.innerHTML = origHTML;
+      }
+    }
+
+    function extractUserFromSession(u) {
+      const meta = u.user_metadata || {};
+      return {
+        id: u.id,
+        email: u.email,
+        name: meta.full_name || meta.name || (u.email ? u.email.split("@")[0] : "Pengguna"),
+        city: meta.kota_asal || "Indonesia",
+        recent_questions: meta.recent_questions || []
+      };
+    }
+
+    (function checkOAuthUrlError() {
+      const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      const searchParams = new URLSearchParams(window.location.search);
+      const errDesc = hashParams.get("error_description") || searchParams.get("error_description");
+      if (errDesc) {
+        showAuthMsg("Login OAuth gagal: " + decodeURIComponent(errDesc.replace(/\+/g, " ")), true);
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    })();
+
+    sb.auth.onAuthStateChange(async (event, session) => {
+      if (event === "PASSWORD_RECOVERY" && session?.user) {
+        await handlePasswordRecoveryFromUrl(session);
+        return;
+      }
+      if ((event === "SIGNED_IN" || event === "TOKEN_REFRESHED") && session?.user) {
+        if (window.location.hash.includes("type=recovery") || window.location.search.includes("type=recovery")) {
+          await handlePasswordRecoveryFromUrl(session);
+        }
+        if (!currentUser) {
+          if (window.location.hash.includes("access_token") || window.location.search.includes("code=")) {
+            window.history.replaceState({}, document.title, getAuthRedirectUrl());
+          }
+          enterApp(extractUserFromSession(session.user));
+        }
+      }
+    });
+
+    (async function initSession() {
+      const searchParams = new URLSearchParams(window.location.search);
+      const authCode = searchParams.get("code");
+      if (authCode && typeof sb.auth.exchangeCodeForSession === "function") {
+        try {
+          await sb.auth.exchangeCodeForSession(authCode);
+          window.history.replaceState({}, document.title, getAuthRedirectUrl());
+        } catch (_) {}
+      }
+
+      const { data } = await sb.auth.getSession();
+      if (data?.session?.user) {
+        if (window.location.hash.includes("type=recovery") || searchParams.get("type") === "recovery") {
+          await handlePasswordRecoveryFromUrl(data.session);
+        }
+        if (!currentUser) {
+          enterApp(extractUserFromSession(data.session.user));
+        }
+      }
+    })();
+
+    // ==========================================
+    // 3. DATA DINAMIS: PENGUMUMAN, QRIS & TOP 7
+    // ==========================================
+    const DEFAULT_ANNOUNCEMENTS = [
+      {
+        id: "def-1",
+        badge: "Update Database",
+        title: "Seluruh 18 Modul Soal & Kisi-Kisi Aktif",
+        body: "Fitur pencarian instan dengan filter akurasi 100% hingga 50% sudah terhubung langsung ke server database untuk seluruh 18 modul (termasuk 6 modul D3 terbaru).",
+        created_at: "Terbaru"
+      },
+      {
+        id: "def-2",
+        badge: "Tips Ujian",
+        title: "Gunakan Layar Belah (Split Screen)",
+        body: "Agar halaman ujian tidak ter-reset atau selesai otomatis saat berpindah tab, aktifkan fitur layar belah di HP kamu.",
+        created_at: "Penting"
+      }
+    ];
+
+    const DEFAULT_CONTRIBUTORS = [
+      { rank: 1, name: "Rizki Hardiansyah", city: "Founder", amount: "Rp 150.000" },
+      { rank: 2, name: "Andika Pratama", city: "Serang", amount: "Rp 50.000" },
+      { rank: 3, name: "Dimas Saputra", city: "Tangerang", amount: "Rp 35.000" },
+      { rank: 4, name: "Siti Nurhaliza", city: "Jakarta", amount: "Rp 25.000" },
+      { rank: 5, name: "Fajar Nugroho", city: "Bekasi", amount: "Rp 20.000" },
+      { rank: 6, name: "Rina Marlina", city: "Bogor", amount: "Rp 15.000" },
+      { rank: 7, name: "Hendra Wijaya", city: "Bandung", amount: "Rp 10.000" }
+    ];
+
+    let siteAnnouncements = JSON.parse(localStorage.getItem("hardbae_announcements") || "null") || DEFAULT_ANNOUNCEMENTS;
+    let siteContributors = JSON.parse(localStorage.getItem("hardbae_contributors") || "null") || DEFAULT_CONTRIBUTORS;
+    let siteQrisUrl = localStorage.getItem("hardbae_qris_url") || "";
+
+    async function loadDynamicSiteConfig() {
+      try {
+        const { data: annData, error: annErr } = await sb
+          .from("app_announcements")
+          .select("*")
+          .order("created_at", { ascending: false });
+        if (!annErr && annData && annData.length > 0) {
+          siteAnnouncements = annData;
+          localStorage.setItem("hardbae_announcements", JSON.stringify(annData));
+        }
+      } catch (_) {}
+
+      try {
+        const { data: cfgData, error: cfgErr } = await sb
+          .from("app_settings")
+          .select("*");
+        if (!cfgErr && cfgData) {
+          const qrisRow = cfgData.find(r => r.key === "qris_url");
+          const topRow = cfgData.find(r => r.key === "top_contributors");
+          const apiKeyRow = cfgData.find(r => r.key === "gemini_api_key");
+
+          if (qrisRow && qrisRow.value) {
+            siteQrisUrl = qrisRow.value;
+            localStorage.setItem("hardbae_qris_url", siteQrisUrl);
+          }
+          if (topRow && topRow.value) {
+            siteContributors = JSON.parse(topRow.value);
+            localStorage.setItem("hardbae_contributors", JSON.stringify(siteContributors));
+          }
+          if (apiKeyRow && apiKeyRow.value) {
+            globalGeminiApiKey = apiKeyRow.value.trim();
+            localStorage.setItem("hardbae_gemini_key", globalGeminiApiKey);
+          }
+        }
+      } catch (_) {}
+
+      if (isAdminUser) syncAdminGeminiKeyUI();
+    }
+
+    function openAnnouncementsModal() {
+      const container = document.getElementById("announcementsContainer");
+      container.innerHTML = siteAnnouncements.map(a => `
+        <div class="p-3.5 rounded-2xl themed-input space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">${escapeHTML(a.badge || "Info")}</span>
+            <span class="text-[11px] text-mut">${escapeHTML(a.created_at && a.created_at.length > 12 ? new Date(a.created_at).toLocaleDateString("id-ID") : (a.created_at || "Terbaru"))}</span>
+          </div>
+          <p class="font-bold text-sm">${escapeHTML(a.title)}</p>
+          <p class="text-xs text-sec leading-relaxed whitespace-pre-line">${escapeHTML(a.body)}</p>
+        </div>
+      `).join("");
+      openModal("modalAnnouncements");
+    }
+
+    function openDonateModal() {
+      const qrisBox = document.getElementById("qrisDisplayBox");
+      if (siteQrisUrl) {
+        qrisBox.innerHTML = `<img src="${escapeHTML(siteQrisUrl)}" alt="QRIS Donasi HARDBAE" class="w-full h-full object-contain rounded-lg" />`;
+      } else {
+        qrisBox.innerHTML = `
+          <svg viewBox="0 0 100 100" aria-label="Kode QRIS HARDBAE" class="w-full h-full fill-slate-900">
+            <rect x="5" y="5" width="25" height="25" fill="none" stroke="#0f172a" stroke-width="5"/>
+            <rect x="11" y="11" width="13" height="13"/>
+            <rect x="70" y="5" width="25" height="25" fill="none" stroke="#0f172a" stroke-width="5"/>
+            <rect x="76" y="11" width="13" height="13"/>
+            <rect x="5" y="70" width="25" height="25" fill="none" stroke="#0f172a" stroke-width="5"/>
+            <rect x="11" y="76" width="13" height="13"/>
+            <rect x="38" y="38" width="24" height="24" rx="4" fill="#161b12"/>
+            <text x="50" y="53" font-size="8" font-weight="bold" fill="#eceae1" text-anchor="middle">HB</text>
+          </svg>
+        `;
+      }
+
+      document.getElementById("topContributorsList").innerHTML = siteContributors.map((c, idx) => {
+        const rank = idx + 1;
+        return `
+          <div class="p-3 rounded-xl themed-input flex justify-between items-center gap-2">
+            <span class="truncate"><b>${rank}. ${escapeHTML(c.name)}</b> <span class="text-mut">(${escapeHTML(c.city)})</span></span>
+            <span class="font-bold text-emerald-400 shrink-0">${escapeHTML(c.amount)}</span>
+          </div>
+        `;
+      }).join("");
+
+      openModal("modalDonate");
+    }
+
+    // ==========================================
+    // 4. PANEL ADMIN (KHUSUS semut3737@gmail.com)
+    // ==========================================
+    function openAdminPanel() {
+      if (!isAdminUser) {
+        showToast("Akses ditolak: Hanya Admin!");
+        return;
+      }
+      syncAdminGeminiKeyUI();
+      renderAdminAnnouncementsList();
+      renderAdminContributorsForm();
+      loadAdminInbox();
+      openModal("modalAdminPanel");
+    }
+
+    function switchAdminTab(tab) {
+      ["announce", "inbox", "donate", "soal"].forEach(t => {
+        document.getElementById(`admSec-${t}`).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById(`admTab-${t}`);
+        btn.setAttribute("aria-selected", t === tab ? "true" : "false");
+        btn.className = t === tab
+          ? "min-h-[40px] px-1 rounded-xl bg-[#eceae1] text-[#161b12] transition"
+          : "min-h-[40px] px-1 rounded-xl text-mut transition";
+      });
+      if (tab === "inbox") loadAdminInbox();
+      if (tab === "donate") syncAdminGeminiKeyUI();
+    }
+
+    function renderAdminAnnouncementsList() {
+      const box = document.getElementById("adminAnnouncementsList");
+      box.innerHTML = siteAnnouncements.map((a, idx) => `
+        <div class="p-3 rounded-xl themed-input flex items-start justify-between gap-2.5">
+          <div class="min-w-0">
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded tag-pill">${escapeHTML(a.badge)}</span>
+            <p class="font-bold text-xs mt-1">${escapeHTML(a.title)}</p>
+            <p class="text-[11px] text-mut line-clamp-2 mt-0.5">${escapeHTML(a.body)}</p>
+          </div>
+          <button type="button" onclick="adminDeleteAnnouncement(${idx})" class="min-h-[36px] text-xs px-3 rounded-lg bg-rose-500/15 text-rose-400 font-bold shrink-0 hover:bg-rose-500/25 transition">Hapus</button>
+        </div>
+      `).join("");
+    }
+
+    async function adminCreateAnnouncement(e) {
+      e.preventDefault();
+      if (!isAdminUser) return;
+      const badge = document.getElementById("admAnnBadge").value.trim();
+      const title = document.getElementById("admAnnTitle").value.trim();
+      const body = document.getElementById("admAnnBody").value.trim();
+
+      const newAnn = { badge, title, body, created_at: new Date().toISOString() };
+      try {
+        await sb.from("app_announcements").insert([newAnn]);
+      } catch (_) {}
+
+      siteAnnouncements.unshift(newAnn);
+      localStorage.setItem("hardbae_announcements", JSON.stringify(siteAnnouncements));
+
+      document.getElementById("admAnnBadge").value = "";
+      document.getElementById("admAnnTitle").value = "";
+      document.getElementById("admAnnBody").value = "";
+      renderAdminAnnouncementsList();
+      showToast("Pengumuman diterbitkan!");
+    }
+
+    async function adminDeleteAnnouncement(idx) {
+      if (!isAdminUser) return;
+      const target = siteAnnouncements[idx];
+      if (target?.id) {
+        try { await sb.from("app_announcements").delete().eq("id", target.id); } catch (_) {}
+      }
+      siteAnnouncements.splice(idx, 1);
+      localStorage.setItem("hardbae_announcements", JSON.stringify(siteAnnouncements));
+      renderAdminAnnouncementsList();
+      showToast("Pengumuman dihapus!");
+    }
+
+    async function loadAdminInbox() {
+      if (!isAdminUser) return;
+      const listBox = document.getElementById("adminInboxList");
+      let items = [];
+      try {
+        const { data, error } = await sb
+          .from("app_feedback")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(50);
+        if (!error && data) items = data;
+      } catch (_) {}
+
+      const localFb = JSON.parse(localStorage.getItem("hardbae_feedback_cache") || "[]");
+      if (items.length === 0) items = localFb;
+
+      if (items.length === 0) {
+        listBox.innerHTML = `<p class="text-xs text-mut text-center py-6">Belum ada kritik, saran, atau laporan masuk.</p>`;
+        return;
+      }
+
+      listBox.innerHTML = items.map(f => `
+        <div class="p-3 rounded-xl themed-input space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full tag-pill">${escapeHTML(f.category || "Masukan")}</span>
+            <span class="text-[10px] text-mut">${f.created_at ? new Date(f.created_at).toLocaleString("id-ID") : ""}</span>
+          </div>
+          <p class="font-bold text-xs">${escapeHTML(f.user_name || "User")} <span class="text-mut font-normal">(${escapeHTML(f.user_email || "-")})</span></p>
+          <p class="text-xs text-sec leading-relaxed whitespace-pre-line">${escapeHTML(f.message)}</p>
+        </div>
+      `).join("");
+    }
+
+    function handleQrisFileUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("admQrisUrlInput").value = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function adminSaveQris(e) {
+      e.preventDefault();
+      if (!isAdminUser) return;
+      const url = document.getElementById("admQrisUrlInput").value.trim();
+      siteQrisUrl = url;
+      localStorage.setItem("hardbae_qris_url", url);
+      try {
+        await sb.from("app_settings").upsert([{ key: "qris_url", value: url }]);
+      } catch (_) {}
+      showToast("QRIS berhasil diperbarui!");
+    }
+
+    function renderAdminContributorsForm() {
+      document.getElementById("admQrisUrlInput").value = siteQrisUrl;
+      const container = document.getElementById("admContributorsInputs");
+      container.innerHTML = siteContributors.map((c, i) => `
+        <div class="grid grid-cols-12 gap-1.5 items-center">
+          <span class="col-span-1 text-xs font-bold text-mut">#${i + 1}</span>
+          <input id="contribName-${i}" type="text" aria-label="Nama kontributor ${i + 1}" value="${escapeHTML(c.name)}" placeholder="Nama" class="col-span-5 min-h-[38px] rounded-lg themed-input px-2 py-1.5 text-xs" />
+          <input id="contribCity-${i}" type="text" aria-label="Kota kontributor ${i + 1}" value="${escapeHTML(c.city)}" placeholder="Kota" class="col-span-3 min-h-[38px] rounded-lg themed-input px-2 py-1.5 text-xs" />
+          <input id="contribAmt-${i}" type="text" aria-label="Nominal kontributor ${i + 1}" value="${escapeHTML(c.amount)}" placeholder="Nominal" class="col-span-3 min-h-[38px] rounded-lg themed-input px-2 py-1.5 text-xs" />
+        </div>
+      `).join("");
+    }
+
+    async function adminSaveContributors(e) {
+      e.preventDefault();
+      if (!isAdminUser) return;
+      const updated = [];
+      for (let i = 0; i < 7; i++) {
+        updated.push({
+          rank: i + 1,
+          name: document.getElementById(`contribName-${i}`).value.trim() || `Kontributor ${i + 1}`,
+          city: document.getElementById(`contribCity-${i}`).value.trim() || "-",
+          amount: document.getElementById(`contribAmt-${i}`).value.trim() || "Rp 0"
+        });
+      }
+      siteContributors = updated;
+      localStorage.setItem("hardbae_contributors", JSON.stringify(updated));
+      try {
+        await sb.from("app_settings").upsert([{ key: "top_contributors", value: JSON.stringify(updated) }]);
+      } catch (_) {}
+      showToast("Top 7 Kontributor diperbarui!");
+    }
+
+    function getTableColumns(tableName) {
+      if (tableSchemaMap[tableName]) return tableSchemaMap[tableName];
+      return { qCol: "question", aCol: "right_answer" };
+    }
+
+    async function adminAddQuestion(e) {
+      e.preventDefault();
+      if (!isAdminUser) return;
+      const table = document.getElementById("admNewSoalTable").value;
+      const q = document.getElementById("admNewQuestion").value.trim();
+      const a = document.getElementById("admNewAnswer").value.trim();
+      const btn = document.getElementById("btnAdmAddSoal");
+
+      btn.disabled = true;
+      btn.innerText = "Menyimpan...";
+
+      try {
+        const cols = getTableColumns(table);
+        const candidates = [
+          { [cols.qCol]: q, [cols.aCol]: a },
+          { question: q, right_answer: a },
+          { question: q, answer: a },
+          { question_1: q, right_answer_1: a },
+          { pertanyaan: q, jawaban: a }
+        ];
+
+        let lastErr = null;
+        let inserted = false;
+        for (const payload of candidates) {
+          const { error } = await sb.from(table).insert([payload]);
+          if (!error) {
+            inserted = true;
+            break;
+          }
+          lastErr = error;
+        }
+
+        if (!inserted) {
+          showToast("Gagal simpan ke Supabase: " + (lastErr?.message || "Cek kolom/RLS"));
+        } else {
+          document.getElementById("admNewQuestion").value = "";
+          document.getElementById("admNewAnswer").value = "";
+          showToast("Soal baru ditambahkan!");
+          await loadDatabase(true);
+        }
+      } catch (err) {
+        showToast("Kesalahan koneksi saat menambah soal.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Simpan Soal ke Database";
+      }
+    }
+
+    async function adminSearchSoal() {
+      const raw = document.getElementById("admSearchSoalInput").value.trim();
+      const box = document.getElementById("admSoalResults");
+      if (raw.length < 3) {
+        box.innerHTML = `<p class="text-[11px] text-mut">Ketik minimal 3 huruf untuk mencari soal...</p>`;
+        return;
+      }
+
+      box.innerHTML = `<p class="text-[11px] text-sec">Mencari di database...</p>`;
+      const matches = await queryServerSoal(raw, 10);
+
+      if (matches.length === 0) {
+        box.innerHTML = `<p class="text-[11px] text-mut">Soal tidak ditemukan.</p>`;
+        return;
+      }
+
+      box.innerHTML = matches.slice(0, 5).map((m, idx) => `
+        <div class="p-3 rounded-xl bg-black/25 border border-stone-500/20 space-y-2">
+          <span class="text-[10px] font-bold text-mut">Tabel: ${escapeHTML(m.tableName)}</span>
+          <textarea id="editQ-${idx}" rows="2" aria-label="Edit pertanyaan ${idx + 1}" class="w-full rounded-lg themed-input p-2 text-xs leading-relaxed">${escapeHTML(m.question)}</textarea>
+          <input id="editA-${idx}" type="text" aria-label="Edit jawaban ${idx + 1}" value="${escapeHTML(m.answer)}" class="w-full min-h-[38px] rounded-lg themed-input px-2.5 py-1.5 text-xs font-bold text-emerald-400" />
+          <div class="flex gap-2">
+            <button type="button" onclick="adminUpdateSoal(${idx}, '${encodeURIComponent(m.tableName)}', '${encodeURIComponent(m.question)}', '${encodeURIComponent(m.qCol || '')}', '${encodeURIComponent(m.aCol || '')}')" class="btn-primary flex-1 min-h-[38px] rounded-lg font-bold text-xs">Simpan Edit</button>
+            <button type="button" onclick="adminDeleteSoal('${encodeURIComponent(m.tableName)}', '${encodeURIComponent(m.question)}', '${encodeURIComponent(m.qCol || '')}')" class="min-h-[38px] px-3 rounded-lg bg-rose-500/20 text-rose-400 font-bold text-xs hover:bg-rose-500/30 transition">Hapus</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function adminUpdateSoal(idx, encTable, encOrigQ, encQCol, encACol) {
+      if (!isAdminUser) return;
+      const table = decodeURIComponent(encTable);
+      const origQ = decodeURIComponent(encOrigQ);
+      const fallbackCols = getTableColumns(table);
+      const qCol = decodeURIComponent(encQCol) || fallbackCols.qCol;
+      const aCol = decodeURIComponent(encACol) || fallbackCols.aCol;
+
+      const newQ = document.getElementById(`editQ-${idx}`).value.trim();
+      const newA = document.getElementById(`editA-${idx}`).value.trim();
+
+      const updatePayload = { [qCol]: newQ, [aCol]: newA };
+      const { error } = await sb
+        .from(table)
+        .update(updatePayload)
+        .eq(qCol, origQ);
+
+      if (error) {
+        showToast("Gagal update: " + error.message);
+      } else {
+        showToast("Soal berhasil diperbarui!");
+        await loadDatabase(true);
+        adminSearchSoal();
+      }
+    }
+
+    async function adminDeleteSoal(encTable, encOrigQ, encQCol) {
+      if (!isAdminUser) return;
+      const table = decodeURIComponent(encTable);
+      const origQ = decodeURIComponent(encOrigQ);
+      const qCol = decodeURIComponent(encQCol) || getTableColumns(table).qCol;
+
+      const { error } = await sb.from(table).delete().eq(qCol, origQ);
+      if (error) {
+        showToast("Gagal hapus: " + error.message);
+      } else {
+        showToast("Soal dihapus dari database!");
+        await loadDatabase(true);
+        adminSearchSoal();
+      }
+    }
+
+    // ==========================================
+    // 5. PENGATURAN AKUN & PRIVASI
+    // ==========================================
+    async function updateProfileInfo(e) {
+      e.preventDefault();
+      const newName = document.getElementById("editNameInput").value.trim();
+      const newCity = document.getElementById("editCityInput").value.trim();
+      if (!newName || !newCity) return;
+
+      const { error } = await sb.auth.updateUser({
+        data: { full_name: newName, kota_asal: newCity }
+      });
+
+      if (error) {
+        showToast("Gagal memperbarui profil: " + error.message);
+      } else {
+        currentUser.name = newName;
+        currentUser.city = newCity;
+        syncProfileUI();
+        closeModal("modalPrivacy");
+        showToast("Nama & kota asal diperbarui!");
+      }
+    }
+
+    async function updateUserPassword(e) {
+      e.preventDefault();
+      const newPassword = document.getElementById("newPasswordInput").value;
+      if (newPassword.length < 6) return;
+
+      const { error } = await sb.auth.updateUser({ password: newPassword });
+      if (error) {
+        showToast("Gagal ganti password: " + error.message);
+      } else {
+        document.getElementById("newPasswordInput").value = "";
+        closeModal("modalPrivacy");
+        showToast("Password berhasil diperbarui!");
+      }
+    }
+
+    // ==========================================
+    // 6. FITUR RATING
+    // ==========================================
+    function setStars(count) {
+      selectedStars = count;
+      document.getElementById("starLabel").innerText = `${count} / 5`;
+      document.querySelectorAll(".star-btn").forEach((btn, i) => {
+        btn.className = `star-btn min-w-[40px] min-h-[40px] rounded-lg text-2xl transition ${i < count ? "text-amber-400" : "text-stone-600"}`;
+      });
+    }
+
+    function setRecommend(val) {
+      isRecommended = val;
+      const yesBtn = document.getElementById("btnRecYes");
+      const noBtn = document.getElementById("btnRecNo");
+      if (val) {
+        yesBtn.className = "min-h-[44px] px-3 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/35 font-bold text-xs transition";
+        noBtn.className = "min-h-[44px] px-3 rounded-xl tag-pill font-bold text-xs";
+      } else {
+        noBtn.className = "min-h-[44px] px-3 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/35 font-bold text-xs transition";
+        yesBtn.className = "min-h-[44px] px-3 rounded-xl tag-pill font-bold text-xs";
+      }
+    }
+
+    function getLocalReviews() {
+      const defaultSample = [
+        {
+          user_name: "Andika Pratama",
+          user_city: "Serang",
+          rating: 5,
+          is_good: true,
+          comment: "Webnya sangat ringan dibuka di HP. Pencarian soal FT langsung ketemu dalam hitungan detik!",
+          created_at: new Date().toISOString()
+        }
+      ];
+      return JSON.parse(localStorage.getItem("hardbae_reviews_cache") || "null") || defaultSample;
+    }
+
+    async function loadReviews() {
+      let list = [];
+      try {
+        const { data, error } = await sb
+          .from("app_reviews")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(20);
+        if (!error && data && data.length > 0) {
+          list = data;
+          localStorage.setItem("hardbae_reviews_cache", JSON.stringify(data));
+        } else {
+          list = getLocalReviews();
+        }
+      } catch (e) {
+        list = getLocalReviews();
+      }
+      renderReviews(list);
+    }
+
+    async function submitReview(e) {
+      e.preventDefault();
+      const comment = document.getElementById("reviewComment").value.trim();
+      if (!comment) return;
+
+      const btn = document.getElementById("btnSubmitReview");
+      btn.disabled = true;
+      btn.innerText = "Mengirim...";
+
+      const newEntry = {
+        user_name: currentUser?.name || "Pengguna",
+        user_city: currentUser?.city || "Indonesia",
+        rating: selectedStars,
+        is_good: isRecommended,
+        comment,
+        created_at: new Date().toISOString()
+      };
+
+      try {
+        await sb.from("app_reviews").insert([newEntry]);
+      } catch (_) {}
+
+      const cached = getLocalReviews();
+      cached.unshift(newEntry);
+      localStorage.setItem("hardbae_reviews_cache", JSON.stringify(cached));
+
+      document.getElementById("reviewComment").value = "";
+      btn.disabled = false;
+      btn.innerText = "Kirim Rating";
+      showToast("Terima kasih atas rating kamu!");
+      loadReviews();
+    }
+
+    function renderReviews(list) {
+      const container = document.getElementById("reviewsList");
+      const total = list.length;
+      const avg = total
+        ? (list.reduce((sum, r) => sum + (Number(r.rating) || 5), 0) / total).toFixed(1)
+        : "5.0";
+
+      document.getElementById("avgRatingText").innerText = `${avg} ★`;
+      document.getElementById("totalReviewText").innerText = `${total} ulasan`;
+
+      container.innerHTML = list.map(r => `
+        <div class="clean-card rounded-2xl p-4 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="font-bold text-sm">${escapeHTML(r.user_name || "Pengguna")}</p>
+              <p class="text-[11px] text-mut">${escapeHTML(r.user_city || "Indonesia")}</p>
+            </div>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full tag-pill">
+              ${r.is_good !== false ? "Bagus Digunakan" : "Perlu Perbaikan"}
+            </span>
+          </div>
+          <div class="text-amber-400 text-xs tracking-wider" aria-label="Rating ${r.rating || 5} dari 5 bintang">
+            ${"★".repeat(r.rating || 5)}${"☆".repeat(5 - (r.rating || 5))}
+          </div>
+          <p class="text-xs text-sec leading-relaxed">${escapeHTML(r.comment)}</p>
+        </div>
+      `).join("");
+    }
+
+    // ==========================================
+    // 7. KRITIK / SARAN / LAPORKAN
+    // ==========================================
+    async function submitFeedback(e) {
+      e.preventDefault();
+      const category = document.getElementById("feedbackCategory").value;
+      const message = document.getElementById("feedbackText").value.trim();
+      if (!message) return;
+
+      const btn = document.getElementById("btnSendFeedback");
+      btn.disabled = true;
+      btn.innerText = "Mengirim...";
+
+      const entry = {
+        user_name: currentUser?.name || "Pengguna",
+        user_email: currentUser?.email || "-",
+        category,
+        message,
+        created_at: new Date().toISOString()
+      };
+
+      try {
+        await sb.from("app_feedback").insert([entry]);
+      } catch (_) {}
+
+      const localFb = JSON.parse(localStorage.getItem("hardbae_feedback_cache") || "[]");
+      localFb.unshift(entry);
+      localStorage.setItem("hardbae_feedback_cache", JSON.stringify(localFb));
+
+      document.getElementById("feedbackText").value = "";
+      btn.disabled = false;
+      btn.innerText = "Kirim ke Pengelola";
+      closeModal("modalFeedback");
+      showToast("Masukan terkirim ke admin!");
+    }
+
+    // ==========================================
+    // 8. MANAJEMEN RECENT PER AKUN (TAB TERPISAH)
+    // ==========================================
+    function getUserRecentKey() {
+      const uid = currentUser?.id || currentUser?.email || "guest";
+      return `hardbae_recent_${uid}`;
+    }
+
+    function getRecentItems() {
+      try {
+        return JSON.parse(localStorage.getItem(getUserRecentKey()) || "[]");
+      } catch (_) {
+        return [];
+      }
+    }
+
+    async function saveToRecent(item) {
+      if (!item || !item.question || !item.answer || !currentUser) return;
+      let list = getRecentItems();
+      const norm = normalizeStr(item.question);
+      list = list.filter(x => normalizeStr(x.question) !== norm);
+      list.unshift({
+        question: item.question,
+        answer: item.answer,
+        tags: item.tags || ["Recent"]
+      });
+      if (list.length > 5) list = list.slice(0, 5);
+      localStorage.setItem(getUserRecentKey(), JSON.stringify(list));
+      renderRecentState();
+      try {
+        await sb.auth.updateUser({ data: { recent_questions: list } });
+      } catch (_) {}
+    }
+
+    async function clearRecentHistory() {
+      localStorage.removeItem(getUserRecentKey());
+      renderRecentState();
+      showToast("Riwayat Recent dihapus");
+      try {
+        await sb.auth.updateUser({ data: { recent_questions: [] } });
+      } catch (_) {}
+    }
+
+    function renderRecentState() {
+      const recentList = getRecentItems().slice(0, 5);
+      currentRecentList = recentList;
+
+      const subtitle = document.getElementById("recentSubtitle");
+      const clearRecentBtn = document.getElementById("clearRecentBtn");
+      const container = document.getElementById("recentCardsContainer");
+
+      if (subtitle) subtitle.innerText = `${recentList.length} riwayat soal tersimpan`;
+      if (clearRecentBtn) clearRecentBtn.classList.toggle("hidden", recentList.length === 0);
+      if (!container) return;
+
+      if (recentList.length === 0) {
+        container.innerHTML = `
+          <div class="clean-card rounded-2xl p-6 text-center space-y-3">
+            <p class="text-sm font-bold">Belum ada riwayat pencarian</p>
+            <p class="text-xs text-mut leading-relaxed max-w-sm mx-auto">
+              Soal yang pernah kamu cari dan ditemukan jawabannya akan otomatis tersimpan di halaman Recent ini.
+            </p>
+            <button type="button" onclick="switchTab('home')" class="btn-primary px-4 min-h-[42px] rounded-xl font-bold text-xs">
+              Mulai Cari Jawaban
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = recentList.map((item, idx) => `
+        <article class="clean-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full tag-pill">
+              Recent
+            </span>
+            <span class="text-[11px] text-mut font-medium">#${idx + 1}</span>
+          </div>
+
+          <p class="text-[14px] leading-relaxed font-medium select-text">
+            ${escapeHTML(item.question)}
+          </p>
+
+          <div class="answer-box rounded-xl p-3.5">
+            <span class="block text-[11px] font-bold tracking-wide text-emerald-500 mb-0.5">Jawaban</span>
+            <p class="answer-text text-base font-extrabold leading-snug select-text">${escapeHTML(item.answer)}</p>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-0.5">
+            <span class="text-[11px] text-mut truncate">${escapeHTML((item.tags && item.tags[0]) || "Modul FT")}</span>
+            <button type="button" onclick="copyRecentByIndex(${idx})" class="shrink-0 text-xs font-bold px-3.5 min-h-[38px] rounded-full tag-pill">
+              Salin jawaban
+            </button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderEmptySearchState() {
+      currentDisplayed = [];
+      const badge = document.getElementById("resultBadge");
+      const container = document.getElementById("cardsContainer");
+      if (badge) badge.innerText = "Siap mencari jawaban";
+      if (!container) return;
+
+      container.innerHTML = `
+        <div class="clean-card rounded-2xl p-6 text-center space-y-2">
+          <p class="text-sm font-bold">Masukkan soal di kotak atas</p>
+          <p class="text-xs text-mut leading-relaxed max-w-sm mx-auto">
+            Tekan tombol <b>Paste Soal</b> atau ketik potongan soal ujian, lalu tekan <b>Cari Jawaban</b>.
+          </p>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // 9. PENCARIAN SERVER-SIDE & REGEX AMAN
+    // ==========================================
+    function normalizeStr(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function escapeRegex(str) {
+      return String(str || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function highlightText(text, query) {
+      const safeText = escapeHTML(text);
+      if (!query) return safeText;
+      const words = [...new Set(normalizeStr(query).split(" ").filter(w => w.length >= 2))];
+      if (words.length === 0) return safeText;
+
+      words.sort((a, b) => b.length - a.length);
+      const escapedWords = words.map(escapeRegex);
+      const pattern = new RegExp("\\b(" + escapedWords.join("|") + ")\\b", "gi");
+      return safeText.replace(pattern, '<mark class="hl">$1</mark>');
+    }
+
+    function escapeHTML(str) {
+      return String(str || "").replace(/[&<>'"]/g, tag => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;"
+      }[tag]));
+    }
+
+    function formatModuleLabel(tableName) {
+      return tableName
+        .replace(/^d3_/i, "D3 ")
+        .replace(/_/g, " ")
+        .replace(/\b\w/g, c => c.toUpperCase());
+    }
+
+    function extractQAFromRow(row, tableName) {
+      const keys = Object.keys(row);
+      const lowerMap = {};
+      keys.forEach(k => lowerMap[k.toLowerCase().trim()] = k);
+
+      const qCandidates = [
+        "q", "question_1", "question", "soal", "pertanyaan", "tanya",
+        "uraian_soal", "teks_soal", "isi_soal", "deskripsi_soal", "materi", "indikator"
+      ];
+      let qKey = qCandidates.map(c => lowerMap[c]).find(Boolean);
+
+      const aCandidates = [
+        "a", "right_answer_1", "right_answer", "answer", "jawaban", "kunci_jawaban",
+        "kunci", "benar", "correct_answer", "jawaban_benar", "pembahasan", "keterangan"
+      ];
+      let aKey = aCandidates.map(c => lowerMap[c]).find(Boolean);
+
+      if (!qKey || !aKey) {
+        const ignored = ["id", "created_at", "updated_at", "uuid", "no", "nomor", "kategori", "category", "modul", "sub_modul", "tags", "sumber"];
+        const textKeys = keys.filter(k => !ignored.includes(k.toLowerCase().trim()) && row[k] != null && typeof row[k] !== "boolean");
+        if (!qKey && textKeys.length >= 1) qKey = textKeys[0];
+        if (!aKey && textKeys.length >= 2) aKey = textKeys.find(k => k !== qKey) || textKeys[1];
+      }
+
+      if (qKey && aKey && !tableSchemaMap[tableName]) {
+        tableSchemaMap[tableName] = { qCol: qKey, aCol: aKey };
+      }
+
+      let qVal = qKey && row[qKey] != null ? String(row[qKey]).trim() : "";
+      let aVal = aKey && row[aKey] != null ? String(row[aKey]).trim() : "";
+
+      if (/^[A-E]$/i.test(aVal)) {
+        const optLetter = aVal.toLowerCase();
+        const optKey = lowerMap[`option_${optLetter}`] || lowerMap[`opsi_${optLetter}`] || lowerMap[`pilihan_${optLetter}`] || lowerMap[optLetter];
+        if (optKey && row[optKey]) {
+          aVal = `${aVal.toUpperCase()}. ${String(row[optKey]).trim()}`;
+        }
+      }
+
+      const moduleLabel = formatModuleLabel(tableName);
+      return {
+        question: qVal,
+        answer: aVal,
+        tags: [moduleLabel],
+        tableName,
+        qCol: qKey,
+        aCol: aKey,
+        normQ: normalizeStr(qVal),
+        wordSet: new Set(normalizeStr(qVal + " " + aVal).split(" ").filter(Boolean))
+      };
+    }
+
+    async function detectSchemasAndCount() {
+      const results = await Promise.all(
+        DEFAULT_TABLES.map(async (tbl) => {
+          const { data, count, error } = await sb
+            .from(tbl)
+            .select("*", { count: "exact" })
+            .limit(1);
+
+          if (!error && Array.isArray(data) && data.length > 0) {
+            extractQAFromRow(data[0], tbl);
+          }
+          return !error && typeof count === "number" ? count : 0;
+        })
+      );
+      return results.reduce((acc, c) => acc + c, 0);
+    }
+
+    async function loadDatabase(isManual = false) {
+      const dot = document.getElementById("statusDot");
+      const statusTxt = document.getElementById("statusText");
+      const refreshIcon = document.getElementById("refreshIcon");
+
+      dot.className = "w-1.5 h-1.5 rounded-full bg-amber-400";
+      statusTxt.innerText = "Menghubungkan...";
+      if (isManual) refreshIcon.classList.add("animate-spin");
+
+      try {
+        const sum = await detectSchemasAndCount();
+        if (sum > 0) totalSoalCount = sum;
+
+        dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
+        statusTxt.innerText = isAdminUser ? `Online • ${totalSoalCount.toLocaleString("id-ID")} soal` : "Online";
+
+        if (getSearchValue().trim()) {
+          handleSearch(false);
+        } else {
+          renderEmptySearchState();
+        }
+      } catch (err) {
+        dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
+        statusTxt.innerText = isAdminUser ? `Online • ${totalSoalCount.toLocaleString("id-ID")} soal` : "Online";
+      } finally {
+        refreshIcon.classList.remove("animate-spin");
+      }
+    }
+
+    async function queryServerSoal(rawQuery, maxPerTable = 8) {
+      const clean = normalizeStr(rawQuery);
+      const words = [...new Set(clean.split(" ").filter(w => w.length >= 3))];
+      const anchorWords = [...words].sort((a, b) => b.length - a.length).slice(0, 2);
+      const primaryKeyword = anchorWords[0] || rawQuery.trim();
+
+      if (!primaryKeyword || primaryKeyword.length < 2) return [];
+
+      if (Object.keys(tableSchemaMap).length === 0) {
+        await detectSchemasAndCount();
+      }
+
+      const collected = [];
+      await Promise.all(
+        DEFAULT_TABLES.map(async (tbl) => {
+          const cols = tableSchemaMap[tbl];
+          const colCandidates = cols ? [cols.qCol] : ["question", "question_1", "pertanyaan", "soal"];
+          for (const colName of colCandidates) {
+            const { data, error } = await sb
+              .from(tbl)
+              .select("*")
+              .ilike(colName, `%${primaryKeyword}%`)
+              .limit(maxPerTable);
+
+            if (!error && Array.isArray(data)) {
+              data.forEach(r => {
+                const parsed = extractQAFromRow(r, tbl);
+                if (parsed.question && parsed.answer) collected.push(parsed);
+              });
+              break;
+            }
+          }
+        })
+      );
+
+      return collected;
+    }
+
+    function debouncedSearch() {
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        handleSearch(false);
+      }, 300);
+    }
+
+    async function handleSearch(isImmediateSave = false) {
+      const rawQuery = getSearchValue();
+      document.getElementById("clearBtn").classList.toggle("hidden", !rawQuery);
+
+      if (!rawQuery.trim()) {
+        renderEmptySearchState();
+        return;
+      }
+
+      const cleanQuery = normalizeStr(rawQuery);
+      const queryWords = cleanQuery.split(" ").filter(Boolean);
+
+      if (queryWords.length === 0) {
+        renderEmptySearchState();
+        return;
+      }
+
+      const badge = document.getElementById("resultBadge");
+      badge.innerText = "Mencari jawaban...";
+
+      const container = document.getElementById("cardsContainer");
+      container.innerHTML = `
+        <div class="clean-card rounded-2xl p-4 space-y-3 animate-pulse">
+          <div class="h-4 w-24 rounded-full bg-stone-500/20"></div>
+          <div class="space-y-2">
+            <div class="h-3.5 w-full rounded bg-stone-500/20"></div>
+            <div class="h-3.5 w-4/5 rounded bg-stone-500/20"></div>
+          </div>
+          <div class="h-14 w-full rounded-xl bg-emerald-500/10"></div>
+        </div>
+      `;
+
+      const candidates = await queryServerSoal(rawQuery, 8);
+      const uniqueQueryWords = [...new Set(queryWords)];
+      const scored = [];
+      const seenNorm = new Set();
+
+      for (const item of candidates) {
+        if (seenNorm.has(item.normQ)) continue;
+        seenNorm.add(item.normQ);
+
+        if (item.normQ === cleanQuery) {
+          scored.push({ item, matchPct: 100, exactPhrase: true });
+          continue;
+        }
+
+        let matchedWords = 0;
+        for (const qw of uniqueQueryWords) {
+          if (item.wordSet.has(qw)) matchedWords++;
+        }
+
+        let pct = Math.round((matchedWords / uniqueQueryWords.length) * 100);
+        const hasExactPhrase = item.normQ.includes(cleanQuery);
+        if (hasExactPhrase && pct < 100) pct = 100;
+
+        if (pct >= 50) {
+          scored.push({ item, matchPct: Math.min(100, pct), exactPhrase: hasExactPhrase });
+        }
+      }
+
+      scored.sort((a, b) => {
+        if (b.matchPct !== a.matchPct) return b.matchPct - a.matchPct;
+        if (b.exactPhrase !== a.exactPhrase) return (b.exactPhrase ? 1 : 0) - (a.exactPhrase ? 1 : 0);
+        return a.item.question.length - b.item.question.length;
+      });
+
+      const topFive = scored.slice(0, 5);
+
+      if (topFive.length > 0) {
+        clearTimeout(recentSaveTimer);
+        if (isImmediateSave) {
+          saveToRecent(topFive[0].item);
+        } else {
+          recentSaveTimer = setTimeout(() => {
+            saveToRecent(topFive[0].item);
+          }, 1200);
+        }
+      }
+
+      renderCards(topFive, scored.length, rawQuery);
+    }
+
+    function renderCards(entries, totalMatched, query) {
+      currentDisplayed = entries.map(e => e.item);
+      const badge = document.getElementById("resultBadge");
+
+      badge.innerText = totalMatched > 5
+        ? `Menampilkan 5 teratas dari ${totalMatched} hasil`
+        : `${entries.length} hasil ditemukan`;
+
+      const container = document.getElementById("cardsContainer");
+      if (entries.length === 0) {
+        const hasQuery = query.trim().length > 0;
+        container.innerHTML = `
+          <div class="clean-card rounded-2xl p-6 text-center space-y-3.5">
+            <p class="text-xs text-sec leading-relaxed max-w-sm mx-auto">
+              Tidak ada soal dengan kecocokan minimal <b>50%</b>. Coba kata kunci lebih singkat atau cari lewat AI.
+            </p>
+            ${hasQuery ? `
+              <button type="button" onclick="sendQueryToAI()" class="btn-primary px-4 min-h-[44px] rounded-xl font-bold text-xs">
+                Cari Jawaban Soal Ini via AI
+              </button>
+            ` : ""}
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = entries.map(({ item, matchPct }, idx) => {
+        const pctColor = matchPct === 100 ? "text-emerald-400" : "text-amber-400";
+        return `
+        <article class="clean-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full tag-pill ${pctColor}">
+              ${matchPct}% Cocok
+            </span>
+            <span class="text-[11px] text-mut font-medium">#${idx + 1}</span>
+          </div>
+
+          <p class="text-[14px] leading-relaxed font-medium select-text">
+            ${highlightText(item.question, query)}
+          </p>
+
+          <div class="answer-box rounded-xl p-3.5">
+            <span class="block text-[11px] font-bold tracking-wide text-emerald-500 mb-0.5">Jawaban</span>
+            <p class="answer-text text-base font-extrabold leading-snug select-text">${escapeHTML(item.answer)}</p>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-0.5">
+            <span class="text-[11px] text-mut truncate">${escapeHTML((item.tags && item.tags[0]) || "Modul FT")}</span>
+            <button type="button" onclick="copyByIndex(${idx})" class="shrink-0 text-xs font-bold px-3.5 min-h-[38px] rounded-full tag-pill">
+              Salin jawaban
+            </button>
+          </div>
+        </article>
+      `}).join("");
+    }
+
+    // ==========================================
+    // 10. NAVIGASI HOMEBAR, MODAL & GEMINI AI
+    // ==========================================
+    function switchTab(tab) {
+      ["recent", "ai", "home", "review", "account"].forEach(t => {
+        const panel = document.getElementById(`tab-${t}`);
+        if (panel) panel.classList.toggle("hidden", t !== tab);
+
+        const nav = document.getElementById(`nav-${t}`);
+        if (!nav) return;
+        if (t === tab) {
+          nav.classList.add("active");
+          nav.setAttribute("aria-selected", "true");
+        } else {
+          nav.classList.remove("active");
+          nav.setAttribute("aria-selected", "false");
+        }
+      });
+
+      if (tab === "recent") {
+        renderRecentState();
+      }
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove("hidden");
+      const firstFocusable = el.querySelector("button, input, select, textarea");
+      if (firstFocusable) firstFocusable.focus();
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("hidden");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        ["modalAdminPanel", "modalAnnouncements", "modalGuide", "modalDonate", "modalFeedback", "modalPrivacy"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el && !el.classList.contains("hidden")) closeModal(id);
+        });
+      }
+    });
+
+    ["modalAdminPanel", "modalAnnouncements", "modalGuide", "modalDonate", "modalFeedback", "modalPrivacy"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("click", (e) => {
+          if (e.target === el) closeModal(id);
+        });
+      }
+    });
+
+    function getSearchValue() {
+      const el = document.getElementById("searchInput");
+      return el ? (el.value || "") : "";
+    }
+
+    function setSearchValue(val) {
+      const el = document.getElementById("searchInput");
+      if (el) el.value = val || "";
+    }
+
+    function handleSearchPaste(e) {
+      e.preventDefault();
+      const text = (e.clipboardData || window.clipboardData)?.getData("text/plain") || "";
+      setSearchValue(text);
+      handleSearch(true);
+    }
+
+    async function pasteFromClipboard() {
+      try {
+        const text = await navigator.clipboard.readText();
+        setSearchValue(text);
+        handleSearch(true);
+      } catch (e) {
+        showToast("Tempel manual di kolom pencarian");
+        document.getElementById("searchInput").focus();
+      }
+    }
+
+    async function pasteToAI() {
+      try {
+        const text = await navigator.clipboard.readText();
+        document.getElementById("aiPrompt").value = text;
+      } catch (e) {
+        showToast("Tempel manual di kotak soal");
+      }
+    }
+
+    function clearAllAI() {
+      document.getElementById("aiPrompt").value = "";
+      document.getElementById("aiResponse").innerText = "";
+      document.getElementById("aiResponseBox").classList.add("hidden");
+      showToast("Semua teks & jawaban AI dihapus!");
+    }
+
+    function sendQueryToAI() {
+      const q = getSearchValue().trim();
+      document.getElementById("aiPrompt").value = q;
+      switchTab("ai");
+      askGemini();
+    }
+
+    function clearSearch() {
+      setSearchValue("");
+      document.getElementById("clearBtn").classList.add("hidden");
+      renderEmptySearchState();
+    }
+
+    function copyByIndex(idx) {
+      const item = currentDisplayed[idx];
+      if (!item) return;
+      navigator.clipboard.writeText(item.answer);
+      saveToRecent(item);
+      showToast("Jawaban disalin!");
+    }
+
+    function copyRecentByIndex(idx) {
+      const item = currentRecentList[idx];
+      if (!item) return;
+      navigator.clipboard.writeText(item.answer);
+      showToast("Jawaban disalin!");
+    }
+
+    function copyAIResponse() {
+      navigator.clipboard.writeText(document.getElementById("aiResponse").innerText);
+      showToast("Jawaban AI disalin!");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.innerText = msg;
+      t.classList.add("is-visible");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("is-visible"), 2000);
+    }
+
+    async function askGemini() {
+      if (!globalGeminiApiKey) {
+        try {
+          const { data } = await sb
+            .from("app_settings")
+            .select("value")
+            .eq("key", "gemini_api_key")
+            .maybeSingle();
+          if (data && data.value) {
+            globalGeminiApiKey = data.value.trim();
+            localStorage.setItem("hardbae_gemini_key", globalGeminiApiKey);
+          }
+        } catch (_) {}
+      }
+
+      if (!globalGeminiApiKey) {
+        if (isAdminUser) {
+          showToast("Isi Gemini API Key di Panel Admin > API/QRIS dulu!");
+          openAdminPanel();
+          switchAdminTab("donate");
+        } else {
+          showToast("Fitur Tanya AI sedang disiapkan oleh Admin.");
+        }
+        return;
+      }
+
+      const prompt = document.getElementById("aiPrompt").value.trim();
+      if (!prompt) {
+        showToast("Masukkan soal ujian terlebih dahulu!");
+        return;
+      }
+
+      const btn = document.getElementById("btnAskAI");
+      const resBox = document.getElementById("aiResponseBox");
+      const resText = document.getElementById("aiResponse");
+
+      btn.disabled = true;
+      btn.innerText = "Mencari jawaban...";
+      resBox.classList.remove("hidden");
+      resText.innerText = "Sedang menganalisis soal...";
+
+      const candidateModels = [
+        "gemini-3-flash-preview",
+        "gemini-3.1-flash-lite-preview",
+        "gemini-flash-latest"
+      ];
+
+      let lastErrorMsg = "";
+      let successText = "";
+
+      try {
+        for (const modelName of candidateModels) {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${globalGeminiApiKey}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `Jawab singkat, langsung pada jawaban benar, dan tepat sesuai SOP operasional Alfamart untuk soal ujian berikut:\n\n${prompt}` }] }]
+            })
+          });
+          const data = await res.json();
+          if (!data.error && data.candidates?.[0]?.content?.parts?.[0]?.text) {
+            successText = data.candidates[0].content.parts[0].text;
+            break;
+          }
+          lastErrorMsg = data.error ? data.error.message : "Tidak ada respons dari AI.";
+          if (data.error && !/model|not found|no longer available|not supported/i.test(lastErrorMsg)) {
+            break;
+          }
+        }
+
+        resText.innerText = successText || `Error API: ${lastErrorMsg}`;
+      } catch (e) {
+        resText.innerText = "Gagal terhubung ke Gemini API. Periksa koneksi internet.";
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Cari Jawaban AI";
+      }
+    }
+  </script>
+</body>
+</html>
